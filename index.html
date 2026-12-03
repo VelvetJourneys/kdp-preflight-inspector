@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KDP Pre-Flight Inspector — Browser-Local Cover, Spine &amp; Keyword QA</title>
+  <meta name="description" content="100% browser-local Amazon KDP pre-flight tool: exact Paperback and Case Laminate Hardcover spine/wrap math, safe-zone overlay inspector, and 50-byte UTF-8 keyword linter." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://velvetjourneys.github.io/kdp-preflight-inspector/" />
+  <meta property="og:title" content="KDP Pre-Flight Inspector — Free &amp; Open-Source Print QA" />
+  <meta property="og:description" content="100% browser-local Amazon KDP cover/spine calculator, safe-zone overlay inspector, and 50-byte UTF-8 keyword linter. Zero uploads." />
+  <meta property="og:image" content="https://velvetjourneys.github.io/kdp-preflight-inspector/assets/og-preview-1200x630.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="KDP Pre-Flight Inspector — Free &amp; Open-Source Print QA" />
+  <meta name="twitter:description" content="100% browser-local Amazon KDP cover/spine calculator, safe-zone overlay inspector, and 50-byte UTF-8 keyword linter." />
+  <meta name="twitter:image" content="https://velvetjourneys.github.io/kdp-preflight-inspector/assets/og-preview-1200x630.jpg" />
+  <style>
+    :root {
+      --bg: #0F1215;
+      --surface: #171B20;
+      --surface-2: #1E242B;
+      --border: #2A323C;
+      --border-strong: #394452;
+      --text: #EEF2F6;
+      --muted: #9AA6B4;
+      --dim: #6C7886;
+      --gold: #D6B26E;
+      --gold-soft: rgba(214, 178, 110, 0.14);
+      --gold-border: rgba(214, 178, 110, 0.35);
+      --pass: #34D399;
+      --pass-bg: rgba(52, 211, 153, 0.12);
+      --warn: #FBBF24;
+      --warn-bg: rgba(251, 191, 36, 0.12);
+      --fail: #F87171;
+      --fail-bg: rgba(248, 113, 113, 0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: var(--gold); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .app-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 24px 40px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pass);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Layout Grids */
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .metadata-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .inspector-grid, .metadata-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Panels & Cards */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      font-weight: 700;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label.field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 9px 11px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-2);
+      color: var(--gold);
+      box-shadow: inset 0 0 0 1px var(--gold-border);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .range-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .range-wrap input[type="number"] {
+      width: 86px;
+      text-align: right;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0F1215;
+    }
+
+    .btn-primary:hover {
+      background: #E2C384;
+      border-color: #E2C384;
+      color: #0F1215;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin-bottom: 10px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .dropzone-title {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .dropzone-sub {
+      font-size: 11.5px;
+      color: var(--dim);
+      margin-top: 2px;
+    }
+
+    /* Checkboxes */
+    .checks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-item input {
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    /* Metrics Strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+
+    .metric-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-family: var(--font-mono);
+    }
+
+    /* Status Badges */
+    .status-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .status-list { grid-template-columns: 1fr; }
+    }
+
+    .badge-card {
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .badge-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .tag-pass { background: var(--pass-bg); color: var(--pass); border: 1px solid rgba(52,211,153,0.3); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(251,191,36,0.3); }
+    .tag-fail { background: var(--fail-bg); color: var(--fail); border: 1px solid rgba(248,113,113,0.3); }
+    .tag-info { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold-border); }
+
+    .badge-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .badge-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Canvas Stage */
+    .stage-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+
+    .canvas-box {
+      background: #090B0D;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    canvas#coverCanvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 3px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+    }
+
+    .disclaimer {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--dim);
+    }
+
+    /* Tab 2 Specifics */
+    .kw-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      margin-bottom: 10px;
+    }
+
+    .kw-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kw-num {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--gold);
+      font-weight: 700;
+      width: 22px;
+      flex-shrink: 0;
+    }
+
+    .kw-bytes {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .kw-flags {
+      margin-top: 6px;
+      padding-left: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+
+    .flag-chip {
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .fold-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .fold-visible {
+      color: var(--text);
+      background: rgba(214, 178, 110, 0.12);
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+    .fold-hidden {
+      color: var(--dim);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div>
+        <div class="brand-eyebrow">Velvet Studio Open-Source Print QA</div>
+        <h1>KDP Pre-Flight Inspector</h1>
+        <p class="subtitle">Exact Paperback &amp; Case Laminate Hardcover wrap geometry, safe-zone overlay audit, and 50-byte UTF-8 keyword linter.</p>
+      </div>
+      <div class="pills">
+        <span class="pill"><span class="pill-dot"></span>100% Local in Browser</span>
+        <span class="pill">Zero File Uploads</span>
+        <span class="pill">Free &amp; Open Source (MIT)</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="cover" role="tab" aria-selected="true">1. Cover, Spine &amp; Safe-Zone Inspector</button>
+      <button class="tab-btn" data-tab="metadata" role="tab" aria-selected="false">2. 7-Keyword Byte Linter &amp; Description Audit</button>
+    </nav>
+
+    <!-- TAB 1: COVER & SPINE INSPECTOR -->
+    <section id="tab-cover" class="tab-panel active">
+      <div class="inspector-grid">
+        <aside class="panel">
+          <div class="panel-title">
+            <span>Book Specifications</span>
+            <button class="btn" id="btnResetCover" type="button" style="padding:4px 9px;font-size:11px;">Reset</button>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Binding Format</label>
+            <div class="segmented" id="bindingToggle">
+              <button type="button" class="seg-btn active" data-binding="paperback">Paperback</button>
+              <button type="button" class="seg-btn" data-binding="hardcover">Hardcover (Case)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="trimPreset">Trim Size</label>
+            <select id="trimPreset">
+              <option value="6x9" selected>6" × 9" (Standard Non-Fiction)</option>
+              <option value="5.5x8.5">5.5" × 8.5" (Digest)</option>
+              <option value="5x8">5" × 8" (Compact Fiction / Field Guide)</option>
+              <option value="7x10">7" × 10" (Workbook / Reference)</option>
+              <option value="8.5x11">8.5" × 11" (Large Format / Manual)</option>
+              <option value="custom">Custom Trim Dimensions</option>
+            </select>
+          </div>
+
+          <div class="row-2 field hidden" id="customTrimRow">
+            <div>
+              <label class="field-label" for="customW">Width (in)</label>
+              <input type="number" id="customW" min="4" max="8.5" step="0.01" value="6.00" />
+            </div>
+            <div>
+              <label class="field-label" for="customH">Height (in)</label>
+              <input type="number" id="customH" min="6" max="11.69" step="0.01" value="9.00" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="paperType">Interior Paper Type</label>
+            <select id="paperType">
+              <option value="bw_white" selected>B&amp;W White Paper (0.002252" / page)</option>
+              <option value="bw_cream">B&amp;W Cream Paper (0.0025" / page)</option>
+              <option value="std_color">Standard Color White (0.002252" / page)</option>
+              <option value="prem_color">Premium Color White (0.002347" / page)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="pageCountInput">
+              <span>Interior Page Count</span>
+              <span class="tabular" id="pageRangeHint">24–828 pages</span>
+            </label>
+            <div class="range-wrap">
+              <input type="range" id="pageCountSlider" min="24" max="600" value="81" />
+              <input type="number" id="pageCountInput" min="24" max="828" value="81" class="tabular" />
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+
+          <div class="panel-title" style="margin-bottom:10px;">Cover Artwork Audit</div>
+
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="coverFileInput" accept="image/png,image/jpeg,image/webp" class="hidden" />
+            <div class="dropzone-title" id="dropzoneTitle">Drop Cover Wrap Image (PNG / JPG / WebP)</div>
+            <div class="dropzone-sub" id="dropzoneSub">Processed locally in browser memory — never leaves your device</div>
+          </div>
+
+          <div class="btn-row" style="margin-bottom:14px;">
+            <button type="button" class="btn btn-primary" id="btnDemoCover" style="flex:1;">Load Demo Cover</button>
+            <button type="button" class="btn" id="btnExportPng" style="flex:1;">Export Proof PNG</button>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="overlayOpacity">
+              <span>Guide Overlay Opacity</span>
+              <span class="tabular" id="opacityLabel">85%</span>
+            </label>
+            <div class="range-wrap">
+              <input type="range" id="overlayOpacity" min="15" max="100" value="85" />
+            </div>
+            <div class="checks-grid">
+              <label class="check-item"><input type="checkbox" id="chkBleed" checked /> Bleed / Turn-In</label>
+              <label class="check-item"><input type="checkbox" id="chkTrim" checked /> Trim Lines</label>
+              <label class="check-item"><input type="checkbox" id="chkSpine" checked /> Spine &amp; Hinges</label>
+              <label class="check-item"><input type="checkbox" id="chkBarcode" checked /> Barcode Zone</label>
+              <label class="check-item"><input type="checkbox" id="chkSafe" checked /> Safe Margin (0.125")</label>
+            </div>
+          </div>
+        </aside>
+
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Full Wrap (Inches)</div>
+              <div class="metric-val tabular" id="metricInches">—</div>
+              <div class="metric-sub tabular" id="metricMm">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Required @ 300 DPI</div>
+              <div class="metric-val tabular" id="metricPx">—</div>
+              <div class="metric-sub tabular" id="metricRatio">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Spine Width</div>
+              <div class="metric-val tabular" id="metricSpineIn">—</div>
+              <div class="metric-sub tabular" id="metricSpineSub">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Edge Allowance</div>
+              <div class="metric-val tabular" id="metricEdge">—</div>
+              <div class="metric-sub tabular" id="metricEdgeSub">—</div>
+            </div>
+          </div>
+
+          <div class="status-list" id="coverStatusList"></div>
+
+          <div class="stage-panel">
+            <div class="stage-header">
+              <div class="panel-title" style="margin:0;">Live Wrap Blueprint &amp; Safe-Zone Canvas</div>
+              <div class="legend">
+                <span class="legend-item"><span class="swatch" style="background:#F87171;"></span>Bleed / Turn-In</span>
+                <span class="legend-item"><span class="swatch" style="background:#38BDF8;"></span>Trim &amp; Fold</span>
+                <span class="legend-item"><span class="swatch" style="background:#D6B26E;"></span>Spine / Hinge</span>
+                <span class="legend-item"><span class="swatch" style="background:#34D399;"></span>Safe Margin</span>
+                <span class="legend-item"><span class="swatch" style="background:#FBBF24;"></span>Barcode (2.0"×1.2")</span>
+              </div>
+            </div>
+            <div class="canvas-box">
+              <canvas id="coverCanvas" width="1200" height="860"></canvas>
+            </div>
+            <p class="disclaimer">
+              Formula reference: KDP official paper caliper factors (0.002252" White, 0.0025" Cream, 0.002347" Premium Color), 0.125" Paperback bleed, and Case Laminate Hardcover 0.591" turn-in / 0.197" hinge / 0.236" board overhang / 0.189" board spine allowance. Always cross-check final print-ready PDFs against Amazon KDP's Cover Calculator template before publishing.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 7-KEYWORD BYTE LINTER & DESCRIPTION AUDIT -->
+    <section id="tab-metadata" class="tab-panel">
+      <div class="metadata-grid">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Title, Subtitle &amp; 7 Backend Keywords</span>
+            <button type="button" class="btn btn-primary" id="btnDemoMeta" style="padding:5px 11px;font-size:11.5px;">Load Demo Metadata</button>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="metaTitle">
+              <span>Book Title</span>
+              <span class="tabular" id="titleCombinedBadge">0 / 200 chars</span>
+            </label>
+            <input type="text" id="metaTitle" placeholder="e.g., Spain Slow Travel Guide" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="metaSubtitle">
+              <span>Subtitle</span>
+              <span class="tabular" id="titleRuleStatus" style="color:var(--muted);">Target &le; 185 chars combined</span>
+            </label>
+            <input type="text" id="metaSubtitle" placeholder="e.g., Quiet Morning Walks, 4-Day Itineraries &amp; Dawn Trails..." />
+          </div>
+
+          <div class="field" style="margin-top:16px;">
+            <label class="field-label">
+              <span>7 KDP Backend Keyword Boxes (Strict 50-Byte UTF-8 Limit)</span>
+              <span class="tabular" style="color:var(--dim);">Accented letters = 2+ bytes</span>
+            </label>
+            <div id="keywordRows"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>KDP Description HTML &amp; Mobile Fold Audit</span>
+            <span class="tabular" id="descCharBadge" style="font-size:12px;">0 / 4,000 chars</span>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="metaDesc">
+              <span>KDP Source View HTML</span>
+              <span style="font-weight:400;color:var(--dim);">Allowed: h4–h6, p, br, b, i, ul, ol, li, em, strong</span>
+            </label>
+            <textarea id="metaDesc" rows="11" placeholder="<h4>Walk Spain's iconic plazas in complete quiet...</h4>&#10;<p>...</p>"></textarea>
+          </div>
+
+          <div class="status-list" id="metaStatusList" style="grid-template-columns:1fr;margin-top:12px;"></div>
+
+          <div class="fold-box">
+            <div class="panel-title" style="margin-bottom:8px;">Mobile "Read More" Fold Preview (~220 Visible Chars)</div>
+            <div id="foldPreviewText" style="font-size:13px;line-height:1.55;">
+              <span style="color:var(--dim);">Paste or load demo HTML description to inspect what Amazon shoppers see above the mobile fold.</span>
+            </div>
+            <div id="foldHint" class="badge-desc" style="margin-top:8px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        Built by <strong style="color:var(--text);">Velvet Studio</strong> · Client-side only · Zero telemetry · MIT License
+      </div>
+      <div class="footer-links">
+        <a href="https://destinations.velvetjourneys.online/work-with-me/" target="_blank" rel="noopener">Studio Showcase &amp; Pilots ($250–$900)</a>
+        <a href="https://destinations.velvetjourneys.online/assets/docs/Velvet-Studio-Dossier-2026.pdf" target="_blank" rel="noopener">Studio Dossier (PDF)</a>
+        <a href="https://destinations.velvetjourneys.online/#books" target="_blank" rel="noopener">Live KDP Portfolio</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const PAPER_FACTORS = {
+        bw_white: { label: "B&W White", factor: 0.002252, hcAllowed: true },
+        bw_cream: { label: "B&W Cream", factor: 0.0025, hcAllowed: false },
+        std_color: { label: "Standard Color", factor: 0.002252, hcAllowed: true },
+        prem_color: { label: "Premium Color", factor: 0.002347, hcAllowed: true }
+      };
+
+      const TRIM_PRESETS = {
+        "6x9": { w: 6.0, h: 9.0 },
+        "5.5x8.5": { w: 5.5, h: 8.5 },
+        "5x8": { w: 5.0, h: 8.0 },
+        "7x10": { w: 7.0, h: 10.0 },
+        "8.5x11": { w: 8.5, h: 11.0 }
+      };
+
+      const state = {
+        binding: "paperback",
+        trimPreset: "6x9",
+        trimW: 6.0,
+        trimH: 9.0,
+        paperType: "bw_white",
+        pages: 81,
+        opacity: 0.85,
+        showBleed: true,
+        showTrim: true,
+        showSpine: true,
+        showBarcode: true,
+        showSafe: true,
+        loadedImg: null,
+        loadedName: "",
+        isDemoImage: false
+      };
+
+      // --- Tab switching ---
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          tabBtns.forEach((b) => {
+            const on = b.dataset.tab === target;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", String(on));
+          });
+          tabPanels.forEach((p) => {
+            p.classList.toggle("active", p.id === "tab-" + target);
+          });
+        });
+      });
+
+      // --- KDP Exact Geometry Math ---
+      function computeGeometry() {
+        const paper = PAPER_FACTORS[state.paperType];
+        const pages = Math.max(24, Math.min(828, Number(state.pages) || 81));
+        const trimW = Math.max(4, Math.min(10, Number(state.trimW) || 6));
+        const trimH = Math.max(6, Math.min(12, Number(state.trimH) || 9));
+
+        if (state.binding === "paperback") {
+          const spine = pages * paper.factor;
+          const bleed = 0.125;
+          const fullW = trimW * 2 + spine + bleed * 2;
+          const fullH = trimH + bleed * 2;
+          return {
+            binding: "paperback",
+            pages,
+            trimW,
+            trimH,
+            spine,
+            bleedX: bleed,
+            bleedY: bleed,
+            hinge: 0,
+            overhang: 0,
+            fullW,
+            fullH,
+            backTrimX: bleed,
+            spineX: bleed + trimW,
+            frontTrimX: bleed + trimW + spine,
+            trimTopY: bleed
+          };
+        }
+
+        // Hardcover Case Laminate
+        const turnIn = 0.591;
+        const hinge = 0.197;
+        const overhang = 0.236; // total vertical board overhang (0.118" top + 0.118" bottom)
+        const boardSpineAdd = 0.189;
+        const spine = pages * paper.factor + boardSpineAdd;
+        const fullW = trimW * 2 + spine + hinge * 2 + turnIn * 2;
+        const fullH = trimH + overhang + turnIn * 2;
+        const boardH = trimH + overhang;
+        return {
+          binding: "hardcover",
+          pages,
+          trimW,
+          trimH,
+          spine,
+          bleedX: turnIn,
+          bleedY: turnIn,
+          hinge,
+          overhang,
+          boardH,
+          fullW,
+          fullH,
+          backTrimX: turnIn,
+          spineX: turnIn + trimW + hinge,
+          frontTrimX: turnIn + trimW + hinge + spine + hinge,
+          trimTopY: turnIn
+        };
+      }
+
+      // --- DOM Refs for Tab 1 ---
+      const bindingBtns = document.querySelectorAll("#bindingToggle .seg-btn");
+      const trimSelect = document.getElementById("trimPreset");
+      const customTrimRow = document.getElementById("customTrimRow");
+      const customW = document.getElementById("customW");
+      const customH = document.getElementById("customH");
+      const paperSelect = document.getElementById("paperType");
+      const pageSlider = document.getElementById("pageCountSlider");
+      const pageInput = document.getElementById("pageCountInput");
+      const pageRangeHint = document.getElementById("pageRangeHint");
+      const dropzone = document.getElementById("dropzone");
+      const fileInput = document.getElementById("coverFileInput");
+      const dropzoneTitle = document.getElementById("dropzoneTitle");
+      const dropzoneSub = document.getElementById("dropzoneSub");
+      const opacitySlider = document.getElementById("overlayOpacity");
+      const opacityLabel = document.getElementById("opacityLabel");
+      const canvas = document.getElementById("coverCanvas");
+      const ctx = canvas.getContext("2d");
+
+      function syncBindingLimits() {
+        if (state.binding === "hardcover") {
+          pageSlider.min = 75;
+          pageSlider.max = 550;
+          pageInput.min = 75;
+          pageInput.max = 550;
+          pageRangeHint.textContent = "75–550 pages (76+ rec.)";
+          if (state.pages < 75) {
+            state.pages = 76;
+            pageSlider.value = 76;
+            pageInput.value = 76;
+          }
+        } else {
+          pageSlider.min = 24;
+          pageSlider.max = 600;
+          pageInput.min = 24;
+          pageInput.max = 828;
+          pageRangeHint.textContent = "24–828 pages";
+        }
+      }
+
+      bindingBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.binding = btn.dataset.binding;
+          bindingBtns.forEach((b) => b.classList.toggle("active", b.dataset.binding === state.binding));
+          syncBindingLimits();
+          renderCoverInspector();
+        });
+      });
+
+      trimSelect.addEventListener("change", () => {
+        state.trimPreset = trimSelect.value;
+        const isCustom = state.trimPreset === "custom";
+        customTrimRow.classList.toggle("hidden", !isCustom);
+        if (!isCustom) {
+          const p = TRIM_PRESETS[state.trimPreset];
+          state.trimW = p.w;
+          state.trimH = p.h;
+          customW.value = p.w.toFixed(2);
+          customH.value = p.h.toFixed(2);
+        }
+        renderCoverInspector();
+      });
+
+      [customW, customH].forEach((el) => {
+        el.addEventListener("input", () => {
+          state.trimW = parseFloat(customW.value) || 6;
+          state.trimH = parseFloat(customH.value) || 9;
+          renderCoverInspector();
+        });
+      });
+
+      paperSelect.addEventListener("change", () => {
+        state.paperType = paperSelect.value;
+        renderCoverInspector();
+      });
+
+      pageSlider.addEventListener("input", () => {
+        state.pages = parseInt(pageSlider.value, 10);
+        pageInput.value = state.pages;
+        renderCoverInspector();
+      });
+
+      pageInput.addEventListener("input", () => {
+        const val = parseInt(pageInput.value, 10);
+        if (!isNaN(val)) {
+          state.pages = val;
+          pageSlider.value = Math.min(Number(pageSlider.max), Math.max(Number(pageSlider.min), val));
+          renderCoverInspector();
+        }
+      });
+
+      opacitySlider.addEventListener("input", () => {
+        state.opacity = Number(opacitySlider.value) / 100;
+        opacityLabel.textContent = opacitySlider.value + "%";
+        renderCoverInspector();
+      });
+
+      [
+        ["chkBleed", "showBleed"],
+        ["chkTrim", "showTrim"],
+        ["chkSpine", "showSpine"],
+        ["chkBarcode", "showBarcode"],
+        ["chkSafe", "showSafe"]
+      ].forEach(([id, key]) => {
+        document.getElementById(id).addEventListener("change", (e) => {
+          state[key] = e.target.checked;
+          renderCoverInspector();
+        });
+      });
+
+      // File Loading
+      function handleFile(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            state.loadedImg = img;
+            state.loadedName = file.name;
+            state.isDemoImage = false;
+            dropzoneTitle.textContent = file.name;
+            dropzoneSub.textContent = `${img.naturalWidth} × ${img.naturalHeight} px · Loaded locally`;
+            renderCoverInspector();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      dropzone.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        handleFile(e.dataTransfer.files[0]);
+      });
+
+      // Synthetic 300-DPI Proportioned Emerald & Gold Demo Cover
+      document.getElementById("btnDemoCover").addEventListener("click", () => {
+        const g = computeGeometry();
+        const wPx = Math.round(g.fullW * 300);
+        const hPx = Math.round(g.fullH * 300);
+        const off = document.createElement("canvas");
+        // Scale down to <= 2000px wide for instant crisp memory render while preserving exact ratio & metadata simulation
+        const scale = Math.min(1, 1800 / wPx);
+        off.width = Math.round(wPx * scale);
+        off.height = Math.round(hPx * scale);
+        const octx = off.getContext("2d");
+
+        const grad = octx.createLinearGradient(0, 0, off.width, off.height);
+        grad.addColorStop(0, "#05261A");
+        grad.addColorStop(0.5, "#0B3A26");
+        grad.addColorStop(1, "#03160E");
+        octx.fillStyle = grad;
+        octx.fillRect(0, 0, off.width, off.height);
+
+        const pxPerIn = off.width / g.fullW;
+        const fx = g.frontTrimX * pxPerIn;
+        const fw = g.trimW * pxPerIn;
+        const bx = g.backTrimX * pxPerIn;
+        const bw = g.trimW * pxPerIn;
+        const fy = g.trimTopY * pxPerIn;
+        const fh = (g.binding === "hardcover" ? g.boardH : g.trimH) * pxPerIn;
+
+        // Gold cover border frame on front
+        octx.strokeStyle = "#D6B26E";
+        octx.lineWidth = Math.max(2, pxPerIn * 0.03);
+        octx.strokeRect(fx + pxPerIn * 0.35, fy + pxPerIn * 0.35, fw - pxPerIn * 0.7, fh - pxPerIn * 0.7);
+
+        // Front Cover Typography
+        const fcx = fx + fw / 2;
+        octx.textAlign = "center";
+        octx.fillStyle = "#D6B26E";
+        octx.font = `600 ${Math.round(pxPerIn * 0.16)}px sans-serif`;
+        octx.fillText("QUIET HOURS SERIES", fcx, fy + fh * 0.16);
+
+        octx.fillStyle = "#FDF8EC";
+        octx.font = `700 ${Math.round(pxPerIn * 0.48)}px Georgia, serif`;
+        octx.fillText("SPAIN SLOW", fcx, fy + fh * 0.31);
+        octx.fillText("TRAVEL GUIDE", fcx, fy + fh * 0.38);
+
+        // Architectural medallion graphic
+        octx.strokeStyle = "#F2CC5A";
+        octx.lineWidth = Math.max(1.5, pxPerIn * 0.02);
+        octx.beginPath();
+        octx.arc(fcx, fy + fh * 0.58, fw * 0.22, 0, Math.PI * 2);
+        octx.stroke();
+        octx.beginPath();
+        octx.arc(fcx, fy + fh * 0.58, fw * 0.16, 0, Math.PI * 2);
+        octx.stroke();
+
+        octx.fillStyle = "#D6B26E";
+        octx.font = `600 ${Math.round(pxPerIn * 0.18)}px Georgia, serif`;
+        octx.fillText("JULIAN CALDERWOOD", fcx, fy + fh * 0.87);
+
+        // Back cover blurb (avoiding lower-right barcode box!)
+        const bcx = bx + bw / 2;
+        octx.fillStyle = "#D6B26E";
+        octx.font = `700 ${Math.round(pxPerIn * 0.2)}px Georgia, serif`;
+        octx.fillText("DAWN ROUTES · ZERO CROWDS", bcx, fy + fh * 0.22);
+
+        octx.fillStyle = "#E8ECEF";
+        octx.font = `${Math.round(pxPerIn * 0.145)}px sans-serif`;
+        const lines = [
+          "GPS-verified 06:15–08:30 walking sequences",
+          "across 10 grounded Spanish regions.",
+          "Renfe AVE rail links & 4-day itineraries."
+        ];
+        lines.forEach((ln, idx) => {
+          octx.fillText(ln, bcx, fy + fh * 0.31 + idx * (pxPerIn * 0.24));
+        });
+
+        // Clean white reservation box visual on back lower-right (optional preview)
+        const demoImg = new Image();
+        demoImg.onload = () => {
+          demoImg._virtualFullPx = { w: wPx, h: hPx };
+          state.loadedImg = demoImg;
+          state.loadedName = `Demo-${g.binding}-${g.pages}p-300DPI.png`;
+          state.isDemoImage = true;
+          dropzoneTitle.textContent = state.loadedName;
+          dropzoneSub.textContent = `Simulated 300 DPI master (${wPx} × ${hPx} px)`;
+          renderCoverInspector();
+        };
+        demoImg.src = off.toDataURL("image/png");
+      });
+
+      document.getElementById("btnResetCover").addEventListener("click", () => {
+        state.loadedImg = null;
+        state.loadedName = "";
+        state.isDemoImage = false;
+        dropzoneTitle.textContent = "Drop Cover Wrap Image (PNG / JPG / WebP)";
+        dropzoneSub.textContent = "Processed locally in browser memory — never leaves your device";
+        renderCoverInspector();
+      });
+
+      document.getElementById("btnExportPng").addEventListener("click", () => {
+        const link = document.createElement("a");
+        const g = computeGeometry();
+        link.download = `kdp-preflight-${g.binding}-${g.trimW}x${g.trimH}-${g.pages}p.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+
+      function renderCoverStatus(g) {
+        const items = [];
+        const paper = PAPER_FACTORS[state.paperType];
+
+        // 1. Hardcover page check
+        if (g.binding === "hardcover") {
+          if (g.pages < 75) {
+            items.push({ type: "fail", tag: "FAIL", title: "Below KDP Hardcover Minimum", desc: `${g.pages} pages is below KDP's 75-page Case Laminate minimum.` });
+          } else if (g.pages === 75) {
+            items.push({ type: "warn", tag: "WARN", title: "Borderline Hardcover Page Count (75p)", desc: "Recommended >= 76 pages for safe KDP hardcover binding tolerance." });
+          } else {
+            items.push({ type: "pass", tag: "PASS", title: `Hardcover Page Count Valid (${g.pages}p)`, desc: "Meets KDP Case Laminate minimum requirement (>= 75 pages)." });
+          }
+          if (!paper.hcAllowed) {
+            items.push({ type: "warn", tag: "WARN", title: "Cream Paper Selected on Hardcover", desc: "KDP Case Laminate hardcovers generally require White Paper (BW or Color)." });
+          }
+        } else {
+          if (g.pages < 24 || g.pages > 828) {
+            items.push({ type: "fail", tag: "FAIL", title: "Paperback Page Count Out of Bounds", desc: `KDP Paperback supports 24–828 pages (entered ${g.pages}).` });
+          } else {
+            items.push({ type: "pass", tag: "PASS", title: `Paperback Page Count Valid (${g.pages}p)`, desc: "Within KDP's 24–828 page trim specification." });
+          }
+        }
+
+        // 2. Spine Text Rule (< 79 pages)
+        if (g.pages < 79) {
+          items.push({
+            type: "warn",
+            tag: "WARN",
+            title: "No Spine Text Allowed (< 79 Pages)",
+            desc: `At ${g.pages} pages (${g.spine.toFixed(3)}" spine), KDP forbids spine typography or logos. Leave spine solid.`
+          });
+        } else {
+          items.push({
+            type: "pass",
+            tag: "PASS",
+            title: `Spine Text Eligible (${g.pages}p)`,
+            desc: `Keep all spine text inside ${Math.max(0, g.spine - 0.125).toFixed(3)}" safe channel (0.0625" clearance per edge).`
+          });
+        }
+
+        // 3. Barcode Safe Zone
+        items.push({
+          type: "info",
+          tag: "RULE",
+          title: 'Barcode Clear Zone (2.0" × 1.2")',
+          desc: "Keep lower-right back cover free of text, borders, and QR codes for Amazon's dynamic ISBN barcode."
+        });
+
+        // 4. Uploaded Image Audit
+        if (state.loadedImg) {
+          const natW = state.loadedImg._virtualFullPx ? state.loadedImg._virtualFullPx.w : state.loadedImg.naturalWidth;
+          const natH = state.loadedImg._virtualFullPx ? state.loadedImg._virtualFullPx.h : state.loadedImg.naturalHeight;
+          const effDpiW = natW / g.fullW;
+          const effDpiH = natH / g.fullH;
+          const effDpi = Math.min(effDpiW, effDpiH);
+          const expectedRatio = g.fullW / g.fullH;
+          const actualRatio = natW / natH;
+          const ratioDeltaPct = (Math.abs(actualRatio - expectedRatio) / expectedRatio) * 100;
+
+          if (effDpi >= 299) {
+            items.push({
+              type: "pass",
+              tag: "PASS",
+              title: `Resolution ${Math.round(effDpi)} DPI (${natW}×${natH})`,
+              desc: `Meets KDP 300 DPI print standard. Aspect ratio delta: ${ratioDeltaPct.toFixed(2)}%.`
+            });
+          } else if (effDpi >= 250) {
+            items.push({
+              type: "warn",
+              tag: "WARN",
+              title: `Borderline Resolution (${Math.round(effDpi)} DPI)`,
+              desc: `Image is ${natW}×${natH} px; KDP recommends >= ${Math.round(g.fullW * 300)}×${Math.round(g.fullH * 300)} px (300 DPI).`
+            });
+          } else {
+            items.push({
+              type: "fail",
+              tag: "FAIL",
+              title: `Low Print Resolution (${Math.round(effDpi)} DPI)`,
+              desc: `KDP rejects or flags wraps below 300 DPI. Needs ${Math.round(g.fullW * 300)}×${Math.round(g.fullH * 300)} px.`
+            });
+          }
+
+          if (ratioDeltaPct > 1.0) {
+            items.push({
+              type: "warn",
+              tag: "WARN",
+              title: `Aspect Ratio Mismatch (${ratioDeltaPct.toFixed(1)}% off)`,
+              desc: "Artwork proportions differ from the computed KDP wrap width/height; trim shift likely."
+            });
+          }
+        } else {
+          items.push({
+            type: "info",
+            tag: "READY",
+            title: "Blueprint Mode (No Artwork Loaded)",
+            desc: "Drop your wrap PNG/JPG or click 'Load Demo Cover' to audit DPI & aspect ratio."
+          });
+        }
+
+        const list = document.getElementById("coverStatusList");
+        list.innerHTML = items.map((it) => `
+          <div class="badge-card">
+            <span class="badge-tag tag-${it.type}">${it.tag}</span>
+            <div>
+              <div class="badge-title">${it.title}</div>
+              <div class="badge-desc">${it.desc}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function drawDashedRect(x, y, w, h, color, lineWidth, dash) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        if (dash) ctx.setLineDash(dash);
+        ctx.strokeRect(x, y, w, h);
+        ctx.restore();
+      }
+
+      function renderCanvas(g) {
+        const pad = 42;
+        const maxW = 1160 - pad * 2;
+        const maxH = 740 - pad * 2;
+        const scale = Math.min(maxW / g.fullW, maxH / g.fullH);
+        const drawW = Math.round(g.fullW * scale);
+        const drawH = Math.round(g.fullH * scale);
+
+        canvas.width = drawW + pad * 2;
+        canvas.height = drawH + pad * 2;
+
+        ctx.fillStyle = "#090B0D";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const ox = pad;
+        const oy = pad;
+
+        // Base Wrap Area
+        if (state.loadedImg) {
+          ctx.drawImage(state.loadedImg, ox, oy, drawW, drawH);
+        } else {
+          ctx.fillStyle = "#14191F";
+          ctx.fillRect(ox, oy, drawW, drawH);
+
+          // Subtle blueprint grid
+          ctx.strokeStyle = "rgba(255,255,255,0.035)";
+          ctx.lineWidth = 1;
+          const step = scale * 0.5;
+          for (let gx = ox; gx <= ox + drawW; gx += step) {
+            ctx.beginPath(); ctx.moveTo(gx, oy); ctx.lineTo(gx, oy + drawH); ctx.stroke();
+          }
+          for (let gy = oy; gy <= oy + drawH; gy += step) {
+            ctx.beginPath(); ctx.moveTo(ox, gy); ctx.lineTo(ox + drawW, gy); ctx.stroke();
+          }
+
+          // Labels on blank blueprint
+          ctx.fillStyle = "rgba(238, 242, 246, 0.25)";
+          ctx.font = "700 18px Georgia, serif";
+          ctx.textAlign = "center";
+          const backCenterX = ox + (g.backTrimX + g.trimW / 2) * scale;
+          const frontCenterX = ox + (g.frontTrimX + g.trimW / 2) * scale;
+          const centerY = oy + drawH / 2;
+          ctx.fillText("BACK COVER", backCenterX, centerY - 8);
+          ctx.fillText("FRONT COVER", frontCenterX, centerY - 8);
+          ctx.font = "12px monospace";
+          ctx.fillStyle = "rgba(214, 178, 110, 0.55)";
+          ctx.fillText(`${g.trimW}" × ${g.trimH}" Trim`, backCenterX, centerY + 14);
+          ctx.fillText(`${g.trimW}" × ${g.trimH}" Trim`, frontCenterX, centerY + 14);
+        }
+
+        const alpha = state.opacity;
+        const backX = ox + g.backTrimX * scale;
+        const spineX = ox + g.spineX * scale;
+        const frontX = ox + g.frontTrimX * scale;
+        const trimY = oy + g.trimTopY * scale;
+        const panelW = g.trimW * scale;
+        const panelH = (g.binding === "hardcover" ? g.boardH : g.trimH) * scale;
+        const spineW = g.spine * scale;
+
+        // 1. Bleed / Turn-In overlay
+        if (state.showBleed) {
+          ctx.save();
+          ctx.fillStyle = `rgba(248, 113, 113, ${0.22 * alpha})`;
+          // Top, Bottom, Left, Right strips
+          ctx.fillRect(ox, oy, drawW, g.bleedY * scale);
+          ctx.fillRect(ox, trimY + panelH, drawW, g.bleedY * scale);
+          ctx.fillRect(ox, trimY, g.bleedX * scale, panelH);
+          ctx.fillRect(frontX + panelW, trimY, g.bleedX * scale, panelH);
+          ctx.strokeStyle = `rgba(248, 113, 113, ${0.85 * alpha})`;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(ox, oy, drawW, drawH);
+          ctx.restore();
+        }
+
+        // 2. Trim Lines
+        if (state.showTrim) {
+          drawDashedRect(ox + g.bleedX * scale, trimY, drawW - g.bleedX * 2 * scale, panelH, `rgba(56, 189, 248, ${0.9 * alpha})`, 1.75, [6, 4]);
+        }
+
+        // 3. Spine & Hinges
+        if (state.showSpine) {
+          ctx.save();
+          ctx.fillStyle = `rgba(214, 178, 110, ${0.16 * alpha})`;
+          ctx.fillRect(spineX, trimY, spineW, panelH);
+          drawDashedRect(spineX, trimY, spineW, panelH, `rgba(214, 178, 110, ${0.95 * alpha})`, 1.6, [4, 3]);
+
+          if (g.binding === "hardcover" && g.hinge > 0) {
+            const hingeW = g.hinge * scale;
+            ctx.fillStyle = `rgba(251, 191, 36, ${0.2 * alpha})`;
+            ctx.fillRect(spineX - hingeW, trimY, hingeW, panelH);
+            ctx.fillRect(spineX + spineW, trimY, hingeW, panelH);
+          }
+
+          // Vertical Spine Label
+          ctx.translate(spineX + spineW / 2, oy + drawH / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillStyle = g.pages < 79 ? `rgba(251, 191, 36, ${0.95 * alpha})` : `rgba(214, 178, 110, ${0.95 * alpha})`;
+          ctx.font = "700 11px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(g.pages < 79 ? `SPINE ${g.spine.toFixed(3)}" — NO TEXT (<79p)` : `SPINE ${g.spine.toFixed(3)}"`, 0, 4);
+          ctx.restore();
+        }
+
+        // 4. Inner Safe Margin (0.125" inside trim panels)
+        if (state.showSafe) {
+          const safeIn = 0.125 * scale;
+          const safeColor = `rgba(52, 211, 153, ${0.75 * alpha})`;
+          drawDashedRect(backX + safeIn, trimY + safeIn, panelW - safeIn * 2, panelH - safeIn * 2, safeColor, 1.25, [4, 4]);
+          drawDashedRect(frontX + safeIn, trimY + safeIn, panelW - safeIn * 2, panelH - safeIn * 2, safeColor, 1.25, [4, 4]);
+        }
+
+        // 5. Barcode Clear Zone (2.0" x 1.2" lower-right of back cover, 0.25" inset from spine & bottom trim)
+        if (state.showBarcode) {
+          const bcW = 2.0 * scale;
+          const bcH = 1.2 * scale;
+          const bcRightEdge = g.binding === "hardcover" ? backX + panelW - 0.25 * scale : spineX - 0.25 * scale;
+          const bcX = bcRightEdge - bcW;
+          const bcY = trimY + panelH - 0.25 * scale - bcH;
+
+          ctx.save();
+          ctx.fillStyle = `rgba(251, 191, 36, ${0.22 * alpha})`;
+          ctx.fillRect(bcX, bcY, bcW, bcH);
+          ctx.strokeStyle = `rgba(251, 191, 36, ${0.95 * alpha})`;
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(bcX, bcY, bcW, bcH);
+          ctx.fillStyle = `rgba(251, 191, 36, ${0.95 * alpha})`;
+          ctx.font = "700 11px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText('ISBN BARCODE', bcX + bcW / 2, bcY + bcH / 2 - 4);
+          ctx.font = "10px monospace";
+          ctx.fillText('2.0" × 1.2" CLEAR', bcX + bcW / 2, bcY + bcH / 2 + 12);
+          ctx.restore();
+        }
+
+        // Outer dimension callouts
+        ctx.fillStyle = "#9AA6B4";
+        ctx.font = "600 11.5px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`TOTAL WRAP WIDTH: ${g.fullW.toFixed(3)}" (${(g.fullW * 25.4).toFixed(1)} mm · ${Math.round(g.fullW * 300)} px)`, ox + drawW / 2, oy - 14);
+
+        ctx.save();
+        ctx.translate(ox - 16, oy + drawH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(`HEIGHT: ${g.fullH.toFixed(3)}" (${Math.round(g.fullH * 300)} px)`, 0, 0);
+        ctx.restore();
+      }
+
+      function renderCoverInspector() {
+        const g = computeGeometry();
+        document.getElementById("metricInches").textContent = `${g.fullW.toFixed(3)}" × ${g.fullH.toFixed(3)}"`;
+        document.getElementById("metricMm").textContent = `${(g.fullW * 25.4).toFixed(1)} × ${(g.fullH * 25.4).toFixed(1)} mm`;
+        document.getElementById("metricPx").textContent = `${Math.round(g.fullW * 300)} × ${Math.round(g.fullH * 300)} px`;
+        document.getElementById("metricRatio").textContent = `Ratio ${(g.fullW / g.fullH).toFixed(4)} · ${g.binding === "hardcover" ? "Case Laminate" : "Paperback"}`;
+        document.getElementById("metricSpineIn").textContent = `${g.spine.toFixed(3)}"`;
+        document.getElementById("metricSpineSub").textContent = `${(g.spine * 25.4).toFixed(1)} mm · ${Math.round(g.spine * 300)} px`;
+
+        if (g.binding === "paperback") {
+          document.getElementById("metricEdge").textContent = `0.125" Bleed`;
+          document.getElementById("metricEdgeSub").textContent = `3.175 mm all 4 sides`;
+        } else {
+          document.getElementById("metricEdge").textContent = `0.591" Wrap`;
+          document.getElementById("metricEdgeSub").textContent = `0.197" hinge · 0.236" overhang`;
+        }
+
+        renderCoverStatus(g);
+        renderCanvas(g);
+      }
+
+      // --- TAB 2: 7-KEYWORD BYTE LINTER & DESCRIPTION AUDIT ---
+      const encoder = new TextEncoder();
+      const BANNED_KEYWORDS = [
+        "best", "#1", "bestseller", "best seller", "free", "top rated", "top-rated",
+        "sale", "discount", "award winning", "award-winning", "amazon", "kindle", "guaranteed"
+      ];
+      const ALLOWED_HTML_TAGS = new Set(["h4", "h5", "h6", "p", "br", "b", "i", "ul", "ol", "li", "em", "strong"]);
+
+      const kwContainer = document.getElementById("keywordRows");
+      const kwInputs = [];
+      for (let i = 1; i <= 7; i++) {
+        const row = document.createElement("div");
+        row.className = "kw-row";
+        row.innerHTML = `
+          <div class="kw-top">
+            <span class="kw-num">#${i}</span>
+            <input type="text" id="kwInput${i}" placeholder="Keyword phrase ${i} (max 50 UTF-8 bytes)..." />
+            <span class="kw-bytes tag-pass tabular" id="kwByte${i}">0 / 50 B</span>
+          </div>
+          <div class="kw-flags" id="kwFlags${i}"></div>
+        `;
+        kwContainer.appendChild(row);
+        const inp = row.querySelector("input");
+        inp.addEventListener("input", evaluateMetadata);
+        kwInputs.push(inp);
+      }
+
+      const metaTitle = document.getElementById("metaTitle");
+      const metaSubtitle = document.getElementById("metaSubtitle");
+      const metaDesc = document.getElementById("metaDesc");
+      [metaTitle, metaSubtitle, metaDesc].forEach((el) => el.addEventListener("input", evaluateMetadata));
+
+      function tokenize(str) {
+        return (str || "")
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}\s-]/gu, " ")
+          .split(/\s+/)
+          .filter((w) => w.length >= 2);
+      }
+
+      function evaluateMetadata() {
+        const title = metaTitle.value.trim();
+        const sub = metaSubtitle.value.trim();
+        const combinedLen = title.length + (title && sub ? 2 : 0) + sub.length;
+        const badge = document.getElementById("titleCombinedBadge");
+        const ruleStatus = document.getElementById("titleRuleStatus");
+
+        badge.textContent = `${combinedLen} / 200 chars`;
+        if (combinedLen === 0) {
+          badge.style.color = "var(--muted)";
+          ruleStatus.textContent = "Target <= 185 chars combined";
+          ruleStatus.style.color = "var(--muted)";
+        } else if (combinedLen <= 185) {
+          badge.style.color = "var(--pass)";
+          ruleStatus.textContent = "PASS (safe < 185 char ceiling)";
+          ruleStatus.style.color = "var(--pass)";
+        } else if (combinedLen <= 200) {
+          badge.style.color = "var(--warn)";
+          ruleStatus.textContent = "WARN (close to 200-char limit)";
+          ruleStatus.style.color = "var(--warn)";
+        } else {
+          badge.style.color = "var(--fail)";
+          ruleStatus.textContent = "FAIL (exceeds 200-char KDP limit)";
+          ruleStatus.style.color = "var(--fail)";
+        }
+
+        const titleWords = new Set(tokenize(title + " " + sub));
+        const seenAcrossBoxes = new Map();
+
+        kwInputs.forEach((inp, idx) => {
+          const val = inp.value;
+          const bytes = encoder.encode(val).length;
+          const byteBadge = document.getElementById(`kwByte${idx + 1}`);
+          const flagsBox = document.getElementById(`kwFlags${idx + 1}`);
+          byteBadge.textContent = `${bytes} / 50 B`;
+          byteBadge.className = "kw-bytes tabular " + (bytes > 50 ? "tag-fail" : bytes >= 46 ? "tag-warn" : "tag-pass");
+
+          const flags = [];
+          if (bytes > 50) {
+            flags.push(`<span class="flag-chip tag-fail">Over 50-byte KDP cap (+${bytes - 50} B)</span>`);
+          }
+
+          const lowerVal = val.toLowerCase();
+          BANNED_KEYWORDS.forEach((bw) => {
+            const escaped = bw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const re = bw === "#1" ? /#1/i : new RegExp(`\\b${escaped}\\b`, "i");
+            if (re.test(lowerVal)) {
+              flags.push(`<span class="flag-chip tag-fail">Banned claim: "${bw}"</span>`);
+            }
+          });
+
+          const words = tokenize(val);
+          const dupTitle = [];
+          const dupOther = [];
+          words.forEach((w) => {
+            if (titleWords.has(w) && !dupTitle.includes(w)) dupTitle.push(w);
+            if (seenAcrossBoxes.has(w) && seenAcrossBoxes.get(w) !== idx + 1 && !dupOther.includes(w)) {
+              dupOther.push(`${w} (#${seenAcrossBoxes.get(w)})`);
+            } else if (!seenAcrossBoxes.has(w)) {
+              seenAcrossBoxes.set(w, idx + 1);
+            }
+          });
+
+          if (dupTitle.length) {
+            flags.push(`<span class="flag-chip tag-warn">Repeats Title/Subtitle: ${dupTitle.join(", ")}</span>`);
+          }
+          if (dupOther.length) {
+            flags.push(`<span class="flag-chip tag-info">Repeated from box ${dupOther.join(", ")}</span>`);
+          }
+
+          flagsBox.innerHTML = flags.join("");
+        });
+
+        // Description HTML Inspection
+        const html = metaDesc.value;
+        const descLen = html.length;
+        const descBadge = document.getElementById("descCharBadge");
+        descBadge.textContent = `${descLen} / 4,000 chars`;
+        descBadge.style.color = descLen > 4000 ? "var(--fail)" : descLen > 3600 ? "var(--warn)" : "var(--pass)";
+
+        const statusItems = [];
+        if (descLen > 4000) {
+          statusItems.push({ type: "fail", tag: "FAIL", title: "Exceeds 4,000-Character Limit", desc: `Trim ${descLen - 4000} characters before pasting into KDP.` });
+        } else if (descLen > 0) {
+          statusItems.push({ type: "pass", tag: "PASS", title: `Description Length Valid (${descLen} / 4,000)`, desc: "Fits cleanly within Amazon KDP HTML capacity." });
+        }
+
+        // Tag audit
+        const tagMatches = [...html.matchAll(/<\/?([a-zA-Z0-9]+)(?:\s+([^>]*))?>/g)];
+        const badTags = new Set();
+        let hasInlineStyle = false;
+        tagMatches.forEach((m) => {
+          const tag = m[1].toLowerCase();
+          if (!ALLOWED_HTML_TAGS.has(tag)) badTags.add(tag);
+          if (m[2] && /\bstyle\s*=|\bon\w+\s*=/i.test(m[2])) hasInlineStyle = true;
+        });
+
+        if (badTags.size > 0 || hasInlineStyle) {
+          statusItems.push({
+            type: "fail",
+            tag: "FAIL",
+            title: "Disallowed HTML Tags or Inline Attributes",
+            desc: `Remove unsupported tags (${[...badTags].join(", ") || "inline style/event"}) — KDP strips or rejects them.`
+          });
+        } else if (html.trim()) {
+          statusItems.push({
+            type: "pass",
+            tag: "PASS",
+            title: "KDP-Sanctioned HTML Tags Only",
+            desc: "All detected tags are safe for Amazon KDP Source View."
+          });
+        }
+
+        // Banned words in description
+        const descBannedHits = BANNED_KEYWORDS.filter((bw) => {
+          const escaped = bw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const re = bw === "#1" ? /#1/i : new RegExp(`\\b${escaped}\\b`, "i");
+          return re.test(html);
+        });
+        if (descBannedHits.length) {
+          statusItems.push({
+            type: "warn",
+            tag: "WARN",
+            title: "Risky Promotional Claims Detected",
+            desc: `Avoid subjective/banned terms in KDP copy: ${descBannedHits.join(", ")}.`
+          });
+        }
+
+        document.getElementById("metaStatusList").innerHTML = statusItems.map((it) => `
+          <div class="badge-card">
+            <span class="badge-tag tag-${it.type}">${it.tag}</span>
+            <div>
+              <div class="badge-title">${it.title}</div>
+              <div class="badge-desc">${it.desc}</div>
+            </div>
+          </div>
+        `).join("");
+
+        // Mobile "Read More" Fold Preview
+        const plain = html
+          .replace(/<br\s*\/?>/gi, " ")
+          .replace(/<\/(p|h4|h5|h6|li)>/gi, " ")
+          .replace(/<[^>]+>/g, "")
+          .replace(/&amp;/g, "&")
+          .replace(/&nbsp;/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        const foldEl = document.getElementById("foldPreviewText");
+        const hintEl = document.getElementById("foldHint");
+        if (!plain) {
+          foldEl.innerHTML = `<span style="color:var(--dim);">Paste or load demo HTML description to inspect what Amazon shoppers see above the mobile fold.</span>`;
+          hintEl.textContent = "";
+        } else {
+          const cut = 220;
+          const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          const vis = plain.slice(0, cut);
+          const hid = plain.slice(cut, 420);
+          foldEl.innerHTML = `<span class="fold-visible">${esc(vis)}</span>${hid ? `<span class="fold-hidden">${esc(hid)}${plain.length > 420 ? "..." : ""}</span>` : ""}`;
+          const firstSentence = vis.toLowerCase();
+          const problemFirst = /^(most |many |tired of |are you |everybody )/.test(firstSentence);
+          hintEl.textContent = problemFirst
+            ? "Tip: Your opening line starts with a generic problem statement. Consider leading with the concrete reader outcome in the first 220 characters."
+            : "Highlighted text shows the approximate ~220 characters visible before shoppers tap 'Read more' on mobile.";
+        }
+      }
+
+      document.getElementById("btnDemoMeta").addEventListener("click", () => {
+        metaTitle.value = "Spain Slow Travel Guide";
+        metaSubtitle.value = "Quiet Morning Walks, 4-Day Itineraries & Dawn Trails in Seville, Córdoba, Ronda & Mallorca";
+        const demoKws = [
+          "toledo segovia madrid valencia cadaques circuits",
+          "san sebastian la concha costa brava routes",
+          "andalusia el tajo retiro park cap de creus",
+          "renfe ave high speed train itinerary timetable",
+          "soller tramuntana dry stone gr221 island paths",
+          "uncrowded scenic iberian peninsula handbook",
+          "solo architectural photography trip planning"
+        ];
+        kwInputs.forEach((inp, i) => { inp.value = demoKws[i] || ""; });
+        metaDesc.value = [
+          "<h4>Walk Spain's iconic plazas, Roman bridges, and coastal trails in complete quiet—with verified 06:15–08:30 routes, 4-day itineraries, and 2025/2026 high-speed rail logistics across 10 regions.</h4>",
+          "<p>Skip tour-coach bottlenecks, midday heat, and queued palace gates. <b>Spain Slow Travel Guide</b> gives you exact GPS-verified dawn walking sequences, 2025/2026 Renfe AVE, Avlo, Iryo, Ouigo, and Balearic TIB transit connections, afternoon thermal and rain backups, and complete four-day stays:</p>",
+          "<ul>",
+          "  <li><b>Seville &amp; Córdoba:</b> Ceramic footbridge reflections, 16 sandstone arches at sunrise, and quiet courtyard lanes.</li>",
+          "  <li><b>Ronda &amp; Toledo:</b> Early canyon paths below Puente Nuevo and Senda Ecológica river loops.</li>",
+          "</ul>"
+        ].join("\n");
+        evaluateMetadata();
+      });
+
+      // Initialize
+      renderCoverInspector();
+      evaluateMetadata();
+
+      // Optional URL demo mode (?demo=cover | ?demo=meta)
+      const demoParam = new URLSearchParams(window.location.search).get("demo");
+      if (demoParam === "cover") {
+        document.getElementById("btnDemoCover").click();
+      } else if (demoParam === "meta") {
+        const metaTabBtn = document.querySelector('.tab-btn[data-tab="metadata"]');
+        if (metaTabBtn) metaTabBtn.click();
+        document.getElementById("btnDemoMeta").click();
+      }
+    })();
+  </script>
+</body>
+</html>

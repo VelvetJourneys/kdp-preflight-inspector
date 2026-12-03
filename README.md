@@ -1,0 +1,34 @@
+# KDP Pre-Flight Inspector
+
+A 100% browser-local, zero-dependency, open-source pre-flight QA utility for Amazon KDP publishers, book production studios, and indie authors.
+
+![KDP Pre-Flight Inspector](assets/preview-01-cover-inspector-1200x900.png)
+
+## Features
+
+1. **Cover, Spine & Safe-Zone Inspector (Paperback & Case Laminate Hardcover)**
+   - Calculates exact full wrap dimensions (inches, mm, and pixels at 300 DPI) using KDP paper caliper factors (`0.002252"` White, `0.0025"` Cream, `0.002347"` Premium Color), `0.125"` Paperback bleed, and Hardcover `0.591"` turn-in / `0.197"` hinge / `0.236"` board overhang / `0.189"` board spine allowance.
+   - Enforces KDP's `< 79` page no-spine-text rule and `< 75` page Hardcover minimum.
+   - Renders interactive overlays (`Bleed / Turn-In`, `Trim Lines`, `Spine & Hinges`, `Safe Margin`, and `2.0" × 1.2"` lower-right ISBN Barcode Clear Zone) directly over your cover image in browser memory—zero files ever leave your device.
+   - Includes a 1-click **Demo Cover** generator and **Export Proof PNG** download.
+
+2. **7-Keyword Byte Linter & Description HTML Audit**
+   - Counts exact **UTF-8 bytes** (`<= 50 bytes` per box) via `TextEncoder`, catching multi-byte accented characters (`ó`, `é`, `ñ`) that break standard character counters.
+   - Flags words duplicated from Title/Subtitle or across keyword boxes, plus KDP banned promotional claims (`best`, `#1`, `bestseller`, `free`, etc.).
+   - Audits Description HTML (`<= 4,000` chars) against KDP-sanctioned tags and previews the first ~220 characters visible above Amazon's mobile *"Read more"* fold.
+
+## Run Locally or Host for Free
+
+- **Local:** Double-click `index.html` in any modern browser—no Node, Python, or build step required.
+- **GitHub Pages ($0):** Push this folder to a public GitHub repository and enable **Settings → Pages → Deploy from a branch (`main` / `root`)**.
+
+## Built By
+
+**Velvet Studio** — KDP 6×9" Print Pre-Flight, Validated EPUB 3, Amazon A+ & 9:16 Book Video Production.
+- Studio Showcase & Flat-Rate Pilots: https://destinations.velvetjourneys.online/work-with-me/
+- 3-Page Studio Dossier (PDF): https://destinations.velvetjourneys.online/assets/docs/Velvet-Studio-Dossier-2026.pdf
+- Live Print & eBook Portfolio: https://destinations.velvetjourneys.online/#books
+
+## License
+
+MIT License — see [LICENSE](LICENSE).
