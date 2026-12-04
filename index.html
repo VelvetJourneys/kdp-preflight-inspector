@@ -3,17 +3,102 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KDP Pre-Flight Inspector — Browser-Local Cover, Spine &amp; Keyword QA</title>
-  <meta name="description" content="100% browser-local Amazon KDP pre-flight tool: exact Paperback and Case Laminate Hardcover spine/wrap math, safe-zone overlay inspector, and 50-byte UTF-8 keyword linter." />
+  <title>KDP Pre-Flight Inspector — Free Browser-Local Cover, Spine, PDF Font &amp; Keyword QA</title>
+  <meta name="description" content="100% browser-local Amazon KDP pre-flight tool: exact Paperback and Case Laminate Hardcover spine/wrap math, interior PDF TrimBox/MediaBox &amp; unembedded font audit, safe-zone overlay inspector, and 50-byte UTF-8 keyword linter." />
+  <link rel="canonical" href="https://velvetjourneys.github.io/kdp-preflight-inspector/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://velvetjourneys.github.io/kdp-preflight-inspector/" />
   <meta property="og:title" content="KDP Pre-Flight Inspector — Free &amp; Open-Source Print QA" />
-  <meta property="og:description" content="100% browser-local Amazon KDP cover/spine calculator, safe-zone overlay inspector, and 50-byte UTF-8 keyword linter. Zero uploads." />
+  <meta property="og:description" content="100% browser-local Amazon KDP cover/spine calculator, interior PDF TrimBox &amp; font audit, safe-zone overlay inspector, and 50-byte UTF-8 keyword linter. Zero uploads." />
   <meta property="og:image" content="https://velvetjourneys.github.io/kdp-preflight-inspector/assets/og-preview-1200x630.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="KDP Pre-Flight Inspector — Free &amp; Open-Source Print QA" />
-  <meta name="twitter:description" content="100% browser-local Amazon KDP cover/spine calculator, safe-zone overlay inspector, and 50-byte UTF-8 keyword linter." />
+  <meta name="twitter:description" content="100% browser-local Amazon KDP cover/spine calculator, interior PDF font audit, safe-zone overlay inspector, and 50-byte UTF-8 keyword linter." />
   <meta name="twitter:image" content="https://velvetjourneys.github.io/kdp-preflight-inspector/assets/og-preview-1200x630.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "KDP Pre-Flight Inspector",
+        "url": "https://velvetjourneys.github.io/kdp-preflight-inspector/",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Amazon KDP Paperback and Hardcover spine and full-wrap calculator",
+          "Browser-local interior PDF page count sync, TrimBox/MediaBox check, and embedded font audit",
+          "Safe-zone and ISBN barcode clear-zone overlay inspector",
+          "50-byte UTF-8 KDP keyword linter and sanctioned HTML audit"
+        ],
+        "publisher": {
+          "@type": "Organization",
+          "name": "Velvet Studio",
+          "url": "https://destinations.velvetjourneys.online/work-with-me/"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How is Amazon KDP paperback spine width calculated?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "KDP multiplies the entered page count by the paper caliper factor: 0.002252 inches per page for B&W White or Standard Color paper, 0.0025 inches per page for B&W Cream paper, and 0.002347 inches per page for Premium Color paper."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does Amazon KDP reject PDFs with unembedded fonts or Type 3 fonts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Amazon KDP print RIPs require every font program to be embedded or subset inside the PDF so characters do not shift or substitute on press. Missing FontFile programs or bitmap Type 3 fonts trigger pre-flight rejections."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between PDF TrimBox and MediaBox for KDP full-bleed interiors?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In PDF/X-1a and PDF/X-4 files, TrimBox stores the final trimmed book dimensions while MediaBox may be larger due to bleed or crop marks. For KDP full-bleed uploads without separate trim metadata, KDP adds 0.125 inches to width (outer edge only, never the spine) and 0.25 inches to height."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do KDP backend keyword boxes count UTF-8 bytes instead of characters?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each of the seven KDP backend keyword fields allows up to 50 UTF-8 bytes, not 50 visible characters. Accented letters, umlauts, and non-Latin characters consume 2 to 4 bytes each and silently truncate text past 50 bytes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are uploaded PDFs or cover images sent to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Cover images, interior PDF manuscripts, and metadata stay strictly inside local browser memory with zero network uploads or telemetry."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does KDP Hardcover (Case Laminate) wrap sizing differ from Paperback?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Hardcovers require 75 to 550 pages and add board overhang (0.236 inches on height), spine board allowance (0.189 inches), 0.197-inch hinges, and 0.591-inch turn-in wrap allowances around all edges instead of 0.125-inch paperback bleed."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <style>
     :root {
       --bg: #0F1215;
@@ -175,10 +260,18 @@
       align-items: start;
     }
 
+    .inspector-grid > *, .metadata-grid > * { min-width: 0; }
+
     @media (max-width: 1024px) {
       .inspector-grid, .metadata-grid {
         grid-template-columns: 1fr;
       }
+    }
+
+    @media (max-width: 520px) {
+      .app-shell { padding: 16px 14px 32px; }
+      .range-wrap input[type="range"] { min-width: 0; }
+      .btn-row { flex-wrap: wrap; }
     }
 
     /* Panels & Cards */
@@ -399,6 +492,9 @@
     @media (max-width: 780px) {
       .metrics-grid { grid-template-columns: repeat(2, 1fr); }
     }
+    @media (max-width: 480px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+    }
 
     .metric-card {
       background: var(--surface);
@@ -608,6 +704,162 @@
       color: var(--dim);
     }
 
+    /* Contextual Fix CTA (shown only on FAIL/WARN) */
+    .fix-cta {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gold-border);
+      background: linear-gradient(135deg, rgba(214, 178, 110, 0.09), rgba(23, 27, 32, 0.96));
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .fix-cta-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+
+    .fix-cta-text {
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .fix-cta-sub {
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-top: 2px;
+    }
+
+    .fix-cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-gold-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--gold);
+      color: #111417;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn-gold-sm:hover {
+      background: #E2C384;
+      text-decoration: none;
+    }
+
+    .fix-cta-link {
+      font-size: 12px;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    /* FAQ Reference Accordion */
+    .faq-section {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .faq-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin: 0 0 12px;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .faq-grid { grid-template-columns: 1fr; }
+    }
+
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+    }
+
+    details.faq-item[open] {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    details.faq-item summary {
+      cursor: pointer;
+      list-style: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    details.faq-item summary::-webkit-details-marker { display: none; }
+
+    details.faq-item summary::after {
+      content: "+";
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    details.faq-item[open] summary::after {
+      content: "−";
+    }
+
+    details.faq-item p {
+      margin: 8px 0 2px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* White-label B2B Banner in Footer */
+    .whitelabel-strip {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .whitelabel-strip strong { color: var(--text); }
+
     /* Footer */
     .footer {
       margin-top: 28px;
@@ -782,6 +1034,7 @@
           </div>
 
           <div class="status-list" id="coverStatusList"></div>
+          <div id="coverHelpBar" class="fix-cta hidden" role="region" aria-label="Print fix assistance"></div>
 
           <div class="stage-panel">
             <div class="stage-header">
@@ -854,6 +1107,7 @@
           </div>
 
           <div class="status-list" id="metaStatusList" style="grid-template-columns:1fr;margin-top:12px;"></div>
+          <div id="metaHelpBar" class="fix-cta hidden" role="region" aria-label="Metadata fix assistance" style="margin-top:10px;margin-bottom:0;"></div>
 
           <div class="fold-box">
             <div class="panel-title" style="margin-bottom:8px;">Mobile "Read More" Fold Preview (~220 Visible Chars)</div>
@@ -866,14 +1120,51 @@
       </div>
     </section>
 
+    <section class="faq-section" aria-label="KDP Pre-Flight Reference and FAQ">
+      <h2 class="faq-title">KDP Pre-Flight Reference &amp; FAQ</h2>
+      <div class="faq-grid">
+        <details class="faq-item">
+          <summary>How is Amazon KDP paperback spine width calculated?</summary>
+          <p>KDP multiplies page count by paper thickness: <code>0.002252"</code> per page for B&amp;W White or Standard Color, <code>0.0025"</code> for B&amp;W Cream, and <code>0.002347"</code> for Premium Color. Books under 79 pages cannot include spine text.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why does KDP reject unembedded or Type 3 fonts?</summary>
+          <p>Print RIP servers require every font program (<code>FontFile</code> / <code>FontFile2</code> / <code>FontFile3</code>) embedded inside the PDF. Standard-14 fallbacks like unembedded Helvetica or bitmap Type 3 fonts fail print validation.</p>
+        </details>
+        <details class="faq-item">
+          <summary>TrimBox vs MediaBox for PDF/X and full-bleed books?</summary>
+          <p>PDF/X-1a and PDF/X-4 files store the trimmed page dimensions in <code>TrimBox</code> even when <code>MediaBox</code> includes bleed or crop marks. KDP full-bleed interiors add <code>+0.125"</code> width (outer edge only, never the spine) and <code>+0.25"</code> height.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why 50 UTF-8 bytes instead of 50 keyword characters?</summary>
+          <p>Amazon KDP limits each of the 7 backend keyword boxes to <code>50 UTF-8 bytes</code>. Accented letters and non-Latin characters take 2–4 bytes each and get cut off if you only count characters.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are interior PDFs or cover images uploaded anywhere?</summary>
+          <p>No. Every calculation, PDF byte scan, font audit, and canvas overlay executes 100% locally in browser memory — safe for unreleased client manuscripts and NDAs.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do Hardcover (Case Laminate) wrap sizes differ from Paperback?</summary>
+          <p>Hardcovers require <code>75–550</code> pages and use <code>0.591"</code> turn-in wrap edges, <code>0.197"</code> hinges, <code>0.236"</code> board height overhang, and <code>0.189"</code> board spine allowance instead of <code>0.125"</code> paperback bleed.</p>
+        </details>
+      </div>
+    </section>
+
     <footer class="footer">
+      <div class="whitelabel-strip">
+        <div>
+          <strong>Publishing house or KDP agency?</strong> Deploy a custom-branded version of this browser-local pre-flight tool on your own domain with custom trim presets (<code>$600</code> flat setup).
+        </div>
+        <a class="fix-cta-link" href="https://destinations.velvetjourneys.online/work-with-me/?utm_source=kdp_preflight&amp;utm_medium=whitelabel_footer" target="_blank" rel="noopener">Request White-Label Setup &rarr;</a>
+      </div>
       <div>
         Built by <strong style="color:var(--text);">Velvet Studio</strong> · Client-side only · Zero telemetry · MIT License
       </div>
       <div class="footer-links">
-        <a href="https://destinations.velvetjourneys.online/work-with-me/" target="_blank" rel="noopener">Studio Showcase &amp; Pilots ($250–$900)</a>
+        <a href="https://destinations.velvetjourneys.online/work-with-me/?utm_source=kdp_preflight&amp;utm_medium=footer" target="_blank" rel="noopener">Studio Showcase &amp; Pilots ($250–$900)</a>
         <a href="https://destinations.velvetjourneys.online/assets/docs/Velvet-Studio-Dossier-2026.pdf" target="_blank" rel="noopener">Studio Dossier (PDF)</a>
         <a href="https://destinations.velvetjourneys.online/#books" target="_blank" rel="noopener">Live KDP Portfolio</a>
+        <a href="https://github.com/VelvetJourneys/kdp-preflight-inspector" target="_blank" rel="noopener">GitHub Source (MIT)</a>
       </div>
     </footer>
   </div>
@@ -1942,8 +2233,7 @@
           }
         }
 
-        const list = document.getElementById("coverStatusList");
-        list.innerHTML = items.map((it) => `
+        document.getElementById("coverStatusList").innerHTML = items.map((it) => `
           <div class="badge-card">
             <span class="badge-tag tag-${it.type}">${it.tag}</span>
             <div>
@@ -1952,6 +2242,69 @@
             </div>
           </div>
         `).join("");
+        renderContextualCta(document.getElementById("coverHelpBar"), items, "cover_audit");
+      }
+
+      function renderContextualCta(container, items, campaign) {
+        if (!container) return;
+        const flagged = (items || []).filter((it) => it && (it.type === "fail" || it.type === "warn"));
+        container.textContent = "";
+        if (!flagged.length) {
+          container.classList.add("hidden");
+          return;
+        }
+        container.classList.remove("hidden");
+
+        const hasFail = flagged.some((it) => it.type === "fail");
+        const firstIssue = flagged[0].title;
+
+        const main = document.createElement("div");
+        main.className = "fix-cta-main";
+
+        const badge = document.createElement("span");
+        badge.className = "badge-tag " + (hasFail ? "tag-fail" : "tag-warn");
+        badge.textContent = hasFail ? "FIX FIRST" : "REVIEW";
+        main.appendChild(badge);
+
+        const textWrap = document.createElement("div");
+        textWrap.className = "fix-cta-text";
+
+        const headline = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = `${flagged.length} ${flagged.length === 1 ? "issue" : "issues"} flagged (${firstIssue}).`;
+        headline.appendChild(strong);
+        textWrap.appendChild(headline);
+
+        const sub = document.createElement("div");
+        sub.className = "fix-cta-sub";
+        sub.textContent = campaign === "metadata_audit"
+          ? "Need KDP keyword restructuring, A+ visual modules, or print-ready formatting? 48h flat-rate pilot ($250)."
+          : "Want KDP-compliant print files, embedded fonts, and full cover wraps delivered in 48h? Flat-rate pilot ($250).";
+        textWrap.appendChild(sub);
+
+        main.appendChild(textWrap);
+        container.appendChild(main);
+
+        const actions = document.createElement("div");
+        actions.className = "fix-cta-actions";
+
+        const btn = document.createElement("a");
+        btn.className = "btn-gold-sm";
+        btn.href = `https://destinations.velvetjourneys.online/work-with-me/?utm_source=kdp_preflight&utm_medium=fail_cta&utm_campaign=${encodeURIComponent(campaign)}`;
+        btn.target = "_blank";
+        btn.rel = "noopener";
+        btn.textContent = "Fix Files ($250 Pilot) →";
+        actions.appendChild(btn);
+
+        const pdfLink = document.createElement("a");
+        pdfLink.className = "fix-cta-link";
+        pdfLink.href = "https://destinations.velvetjourneys.online/assets/docs/Velvet-Studio-Dossier-2026.pdf";
+        pdfLink.target = "_blank";
+        pdfLink.rel = "noopener";
+        pdfLink.textContent = "3-Page Dossier (PDF)";
+        actions.appendChild(pdfLink);
+
+        container.appendChild(actions);
       }
 
       function drawDashedRect(x, y, w, h, color, lineWidth, dash) {
@@ -2245,6 +2598,10 @@
 
         const titleWords = new Set(tokenize(title + " " + sub).map(stemWord));
         const seenAcrossBoxes = new Map();
+        const metaExtraIssues = [];
+        if (combinedLen > 200) {
+          metaExtraIssues.push({ type: "fail", title: "Title + Subtitle Exceeds 200-Char Limit" });
+        }
 
         kwInputs.forEach((inp, idx) => {
           const val = inp.value;
@@ -2257,12 +2614,14 @@
           const flags = [];
           if (bytes > 50) {
             flags.push(`<span class="flag-chip tag-fail">Over 50-byte KDP cap (+${bytes - 50} B)</span>`);
+            metaExtraIssues.push({ type: "fail", title: `Keyword Box #${idx + 1} Over 50-Byte Cap` });
           }
 
           const lowerVal = val.toLowerCase();
           BANNED_KEYWORDS.forEach((bw) => {
             if (bannedWordRe(bw).test(lowerVal)) {
               flags.push(`<span class="flag-chip tag-fail">Banned claim: "${bw}"</span>`);
+              metaExtraIssues.push({ type: "fail", title: `Banned Claim in Box #${idx + 1}` });
             }
           });
 
@@ -2380,6 +2739,7 @@
             </div>
           </div>
         `).join("");
+        renderContextualCta(document.getElementById("metaHelpBar"), metaExtraIssues.concat(statusItems), "metadata_audit");
 
         // Mobile "Read More" Fold Preview
         const plain = html

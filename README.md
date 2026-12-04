@@ -32,6 +32,7 @@ A 100% browser-local, zero-dependency, open-source pre-flight QA utility for Ama
 ## Built By
 
 **Velvet Studio** — KDP 6×9" Print Pre-Flight, Validated EPUB 3, Amazon A+ & 9:16 Book Video Production.
+- **For Publishers & Agencies:** White-label deployment of this browser-local checker on your own domain with custom trim presets (`$600` flat setup), or 48h `$250` print pre-flight pilot.
 - Studio Showcase & Flat-Rate Pilots: https://destinations.velvetjourneys.online/work-with-me/
 - 3-Page Studio Dossier (PDF): https://destinations.velvetjourneys.online/assets/docs/Velvet-Studio-Dossier-2026.pdf
 - Live Print & eBook Portfolio: https://destinations.velvetjourneys.online/#books

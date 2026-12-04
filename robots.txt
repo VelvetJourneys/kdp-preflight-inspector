@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://velvetjourneys.github.io/kdp-preflight-inspector/sitemap.xml
