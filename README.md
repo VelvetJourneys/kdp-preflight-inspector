@@ -1,4 +1,4 @@
-# KDP Pre-Flight Inspector
+# KDP Pre-Flight Inspector (v1.1)
 
 A 100% browser-local, zero-dependency, open-source pre-flight QA utility for Amazon KDP publishers, book production studios, and indie authors.
 
@@ -12,7 +12,13 @@ A 100% browser-local, zero-dependency, open-source pre-flight QA utility for Ama
    - Renders interactive overlays (`Bleed / Turn-In`, `Trim Lines`, `Spine & Hinges`, `Safe Margin`, and `2.0" × 1.2"` lower-right ISBN Barcode Clear Zone) directly over your cover image in browser memory—zero files ever leave your device.
    - Includes a 1-click **Demo Cover** generator and **Export Proof PNG** download.
 
-2. **7-Keyword Byte Linter & Description HTML Audit**
+2. **Interior PDF Pre-Flight & Spine Auto-Sync (v1.1)**
+   - Drop your interior manuscript `.pdf` directly into the sidebar—parsed 100% in browser memory (including PDF 1.5+ `/FlateDecode` object streams via native `DecompressionStream`).
+   - Automatically reads exact interior page count and syncs spine width and wrap dimensions to eliminate manual page-drift after last-minute text edits.
+   - Compares interior `/MediaBox` trim dimensions against your selected cover trim (`±0.03"` tolerance, supporting both no-bleed and full-bleed interiors).
+   - Audits all `/FontDescriptor` and `/Font` entries and flags any **unembedded fonts** that trigger KDP rejections.
+
+3. **7-Keyword Byte Linter & Description HTML Audit**
    - Counts exact **UTF-8 bytes** (`<= 50 bytes` per box) via `TextEncoder`, catching multi-byte accented characters (`ó`, `é`, `ñ`) that break standard character counters.
    - Flags words duplicated from Title/Subtitle or across keyword boxes, plus KDP banned promotional claims (`best`, `#1`, `bestseller`, `free`, etc.).
    - Audits Description HTML (`<= 4,000` chars) against KDP-sanctioned tags and previews the first ~220 characters visible above Amazon's mobile *"Read more"* fold.
