@@ -1,0 +1,27 @@
+# KDP Pre-Flight Inspector (v1.2)
+> Free, open-source (MIT), 100% browser-local Amazon KDP print and metadata pre-flight QA utility. Zero file uploads, zero telemetry, single HTML file.
+
+## Live Links
+- [KDP Pre-Flight Inspector (Live Tool)](https://velvetjourneys.github.io/kdp-preflight-inspector/): Runs locally in browser memory
+- [Live Demo Mode](https://velvetjourneys.github.io/kdp-preflight-inspector/?demo=cover): Opens with a 300 DPI Paperback cover blueprint loaded
+- [Source Code (GitHub MIT)](https://github.com/VelvetJourneys/kdp-preflight-inspector): Single-file static app with zero external dependencies
+- [Sitemap](https://velvetjourneys.github.io/kdp-preflight-inspector/sitemap.xml): XML sitemap for search indexing
+
+## Core Capabilities
+- **Cover, Spine & Safe-Zone Inspector (Paperback & Hardcover Case Laminate):** Computes exact full-wrap dimensions (inches, mm, and 300 DPI pixels), enforces KDP `< 79` page spine-text restriction and `75–550` page hardcover bounds, and renders interactive bleed, trim, spine/hinge, safe-margin, and `2.0" × 1.2"` ISBN barcode overlays plus full 300 DPI PNG proof export.
+- **Interior PDF Auto-Sync & Font Audit:** Byte-level browser parser reads PDF/X `TrimBox` (with `MediaBox` fallback), resolves indirect `N 0 R` references, applies `/Rotate 90/270`, flags mixed page sizes and `/Encrypt` PDFs, decodes PDF 1.5+ `/ObjStm` streams via `DecompressionStream`, syncs exact page count/spine width, and detects unembedded fonts, empty font streams, `Type0` CID descendants, and `Type3` fonts.
+- **7-Keyword Byte Linter & Description Audit:** Measures strict `<= 50` UTF-8 bytes per keyword box via `TextEncoder`, catches multi-byte diacritics/emojis, performs stop-word-filtered stem deduplication against Title/Subtitle (`<= 200` chars), flags KDP promotional claims, and validates Description HTML (`<= 4,000` chars) with a balanced tag-stack parser (`h4–h6, p, br, b, i, u, ol, ul, li, em`) plus ~220-character mobile fold preview.
+
+## Official Paper Caliper Formulas Used
+- B&W White / Standard Color: `0.002252"` per page (`24–828` pages paperback)
+- B&W Cream: `0.0025"` per page
+- Premium Color: `0.002347"` per page
+- Paperback Bleed: `0.125"` on outer/top/bottom trim; Full-Bleed KDP Interior allowance `+0.125"` W / `+0.25"` H
+
+## Built By Velvet Studio
+- [Studio Showcase & $250 48h Pilots](https://destinations.velvetjourneys.online/work-with-me/): Custom KDP print formatting, Amazon A+ visual modules, 9:16 vertical product reels, and `$600` white-label pre-flight deployment for publishing houses and KDP agencies
+- [3-Page Studio Dossier (PDF)](https://destinations.velvetjourneys.online/assets/docs/Velvet-Studio-Dossier-2026.pdf): Capabilities and flat-rate pilot overview
+- [Live Print & eBook Portfolio](https://destinations.velvetjourneys.online/#books): Published catalog on Amazon KDP and Lulu
+- Public Handle: `@velvet_journeys_media`
+
+Last updated: 2026-12-05
