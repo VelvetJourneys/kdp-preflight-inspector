@@ -1,4 +1,4 @@
-# KDP Pre-Flight Inspector (v1.1)
+# KDP Pre-Flight Inspector (v1.2)
 
 A 100% browser-local, zero-dependency, open-source pre-flight QA utility for Amazon KDP publishers, book production studios, and indie authors.
 
@@ -12,10 +12,11 @@ A 100% browser-local, zero-dependency, open-source pre-flight QA utility for Ama
    - Renders interactive overlays (`Bleed / Turn-In`, `Trim Lines`, `Spine & Hinges`, `Safe Margin`, and `2.0" × 1.2"` lower-right ISBN Barcode Clear Zone) directly over your cover image in browser memory—zero files ever leave your device.
    - Includes a 1-click **Demo Cover** generator and **Export Proof PNG** download.
 
-2. **Interior PDF Pre-Flight & Spine Auto-Sync (v1.1)**
+2. **Interior PDF Pre-Flight & Spine Auto-Sync (v1.2)**
    - Drop your interior manuscript `.pdf` directly into the sidebar—parsed 100% in browser memory (including PDF 1.5+ `/FlateDecode` object streams via native `DecompressionStream`).
+   - Byte-level parser resolves indirect references (`/TrimBox 12 0 R`, `/Count 12 0 R`), honours `/Rotate`, detects `/Encrypt`, validates real FontFile stream lengths, decodes `#xx` font names, and flags Type3/CID fonts, mixed page sizes, and unsupported object streams.
    - Automatically reads exact interior page count and syncs spine width and wrap dimensions to eliminate manual page-drift after last-minute text edits.
-   - Compares interior `/MediaBox` trim dimensions against your selected cover trim (`±0.03"` tolerance, supporting both no-bleed and full-bleed interiors).
+   - Reads PDF `/TrimBox` first (for PDF/X-1a and PDF/X-4 full-bleed interiors with bleed or crop marks) and falls back to `/MediaBox` to compare against your selected cover trim (`±0.03"` tolerance, supporting no-bleed, KDP full-bleed, and symmetric-bleed detection).
    - Audits all `/FontDescriptor` and `/Font` entries and flags any **unembedded fonts** that trigger KDP rejections.
 
 3. **7-Keyword Byte Linter & Description HTML Audit**

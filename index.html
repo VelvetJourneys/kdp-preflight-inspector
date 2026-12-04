@@ -642,17 +642,17 @@
       <div class="pills">
         <span class="pill"><span class="pill-dot"></span>100% Local in Browser</span>
         <span class="pill">Zero File Uploads</span>
-        <span class="pill">v1.1 &middot; Free &amp; Open Source (MIT)</span>
+        <span class="pill">v1.2 &middot; Free &amp; Open Source (MIT)</span>
       </div>
     </header>
 
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="cover" role="tab" aria-selected="true">1. Cover, Spine &amp; Safe-Zone Inspector</button>
-      <button class="tab-btn" data-tab="metadata" role="tab" aria-selected="false">2. 7-Keyword Byte Linter &amp; Description Audit</button>
+    <nav class="tabs" role="tablist" aria-label="Inspector sections">
+      <button class="tab-btn active" data-tab="cover" role="tab" id="tab-btn-cover" aria-selected="true" aria-controls="tab-cover" tabindex="0">1. Cover, Spine &amp; Safe-Zone Inspector</button>
+      <button class="tab-btn" data-tab="metadata" role="tab" id="tab-btn-metadata" aria-selected="false" aria-controls="tab-metadata" tabindex="-1">2. 7-Keyword Byte Linter &amp; Description Audit</button>
     </nav>
 
     <!-- TAB 1: COVER & SPINE INSPECTOR -->
-    <section id="tab-cover" class="tab-panel active">
+    <section id="tab-cover" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-cover">
       <div class="inspector-grid">
         <aside class="panel">
           <div class="panel-title">
@@ -707,14 +707,14 @@
               <span class="tabular" id="pageRangeHint">24–828 pages</span>
             </label>
             <div class="range-wrap">
-              <input type="range" id="pageCountSlider" min="24" max="600" value="81" />
+              <input type="range" id="pageCountSlider" min="24" max="828" value="81" />
               <input type="number" id="pageCountInput" min="24" max="828" value="81" class="tabular" />
             </div>
           </div>
 
           <div class="field" style="margin-bottom:0;">
             <label class="field-label" style="margin-bottom:6px;">
-              <span>Interior PDF Auto-Sync (v1.1)</span>
+              <span>Interior PDF Auto-Sync (v1.2)</span>
               <button type="button" class="btn hidden" id="btnClearPdf" style="padding:2px 8px;font-size:10px;line-height:1.3;">Clear PDF</button>
             </label>
             <div class="dropzone" id="pdfDropzone" style="margin-bottom:0;padding:12px;">
@@ -806,7 +806,7 @@
     </section>
 
     <!-- TAB 2: 7-KEYWORD BYTE LINTER & DESCRIPTION AUDIT -->
-    <section id="tab-metadata" class="tab-panel">
+    <section id="tab-metadata" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-metadata">
       <div class="metadata-grid">
         <div class="panel">
           <div class="panel-title">
@@ -848,7 +848,7 @@
           <div class="field">
             <label class="field-label" for="metaDesc">
               <span>KDP Source View HTML</span>
-              <span style="font-weight:400;color:var(--dim);">Allowed: h4–h6, p, br, b, i, ul, ol, li, em, strong</span>
+              <span style="font-weight:400;color:var(--dim);">Allowed: h4–h6, p, br, b, i, ul, ol, li, em, u</span>
             </label>
             <textarea id="metaDesc" rows="11" placeholder="<h4>Walk Spain's iconic plazas in complete quiet...</h4>&#10;<p>...</p>"></textarea>
           </div>
@@ -916,27 +916,41 @@
         interiorPdf: null
       };
 
-      // --- Tab switching ---
-      const tabBtns = document.querySelectorAll(".tab-btn");
+      // --- Tab switching (ARIA tabs pattern + arrow-key navigation) ---
+      const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
       const tabPanels = document.querySelectorAll(".tab-panel");
+      function switchTab(target) {
+        tabBtns.forEach((b) => {
+          const on = b.dataset.tab === target;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", String(on));
+          b.setAttribute("tabindex", on ? "0" : "-1");
+          if (on) b.focus();
+        });
+        tabPanels.forEach((p) => {
+          p.classList.toggle("active", p.id === "tab-" + target);
+        });
+      }
       tabBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = btn.dataset.tab;
-          tabBtns.forEach((b) => {
-            const on = b.dataset.tab === target;
-            b.classList.toggle("active", on);
-            b.setAttribute("aria-selected", String(on));
-          });
-          tabPanels.forEach((p) => {
-            p.classList.toggle("active", p.id === "tab-" + target);
-          });
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        btn.addEventListener("keydown", (e) => {
+          const idx = tabBtns.indexOf(btn);
+          let next = -1;
+          if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (idx + 1) % tabBtns.length;
+          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (idx - 1 + tabBtns.length) % tabBtns.length;
+          else if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = tabBtns.length - 1;
+          if (next !== -1) {
+            e.preventDefault();
+            switchTab(tabBtns[next].dataset.tab);
+          }
         });
       });
 
       // --- KDP Exact Geometry Math ---
       function computeGeometry() {
         const paper = PAPER_FACTORS[state.paperType];
-        const pages = Math.max(24, Math.min(828, Number(state.pages) || 81));
+        const pages = Number(state.pages) || 81;
         const trimW = Math.max(4, Math.min(10, Number(state.trimW) || 6));
         const trimH = Math.max(6, Math.min(12, Number(state.trimH) || 9));
 
@@ -1015,7 +1029,8 @@
       const opacitySlider = document.getElementById("overlayOpacity");
       const opacityLabel = document.getElementById("opacityLabel");
       const canvas = document.getElementById("coverCanvas");
-      const ctx = canvas.getContext("2d");
+      let ctx = canvas.getContext("2d");
+      let exportCanvas = null;
 
       function syncBindingLimits() {
         if (state.binding === "hardcover") {
@@ -1031,7 +1046,7 @@
           }
         } else {
           pageSlider.min = 24;
-          pageSlider.max = 600;
+          pageSlider.max = 828;
           pageInput.min = 24;
           pageInput.max = 828;
           pageRangeHint.textContent = "24–828 pages";
@@ -1140,192 +1155,344 @@
         handleFile(e.dataTransfer.files[0]);
       });
 
-      // Browser-Local Interior PDF Parser (v1.1: Page Count, MediaBox Trim, Embedded Fonts)
+      // Browser-Local Interior PDF Parser (v1.2: byte-level scan, indirect refs, /Rotate, /Encrypt, font stream validation)
       function escHtml(str) {
         return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
 
-      async function inflateDeflateBytes(u8) {
-        if (typeof DecompressionStream === "undefined") return null;
-        for (const fmt of ["deflate", "deflate-raw"]) {
+      function pdfNameDecode(name) {
+        return String(name).replace(/#([0-9A-Fa-f]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+      }
+
+      function inflateDeflateBytes(u8) {
+        if (typeof DecompressionStream === "undefined") return Promise.resolve(null);
+        function tryFmt(fmt) {
           try {
             const ds = new DecompressionStream(fmt);
             const stream = new Blob([u8]).stream().pipeThrough(ds);
-            const buf = await new Response(stream).arrayBuffer();
-            return new Uint8Array(buf);
+            return new Response(stream).arrayBuffer()
+              .then((buf) => new Uint8Array(buf))
+              .catch(() => null);
           } catch (_) {
-            // Try next format
+            return Promise.resolve(null);
           }
+        }
+        return tryFmt("deflate").then((r) => (r ? r : tryFmt("deflate-raw")));
+      }
+
+      function findAscii(u8, str, from) {
+        const n = str.length;
+        let i = from < 0 ? 0 : from;
+        const end = u8.length - n;
+        for (; i <= end; i++) {
+          let k = 0;
+          while (k < n && u8[i + k] === (str.charCodeAt(k) & 0xff)) k++;
+          if (k === n) return i;
+        }
+        return -1;
+      }
+
+      function paeth(a, b, c) {
+        const p = a + b - c;
+        const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+        return (pa <= pb && pa <= pc) ? a : (pb <= pc) ? b : c;
+      }
+
+      function applyPredictor(data, params) {
+        const predictor = Number(params && params.predictor) || 1;
+        if (predictor === 1) return data;
+        const bpc = Number(params && params.bitsPerComponent) || 8;
+        const colors = Math.max(1, Number(params && params.colors) || 1);
+        const columns = Math.max(1, Number(params && params.columns) || 1);
+        if (bpc !== 8) return null;
+        const bpp = colors;
+        const rowLen = columns * bpp;
+        if (predictor === 2) {
+          const out = new Uint8Array(data.length);
+          out.set(data);
+          for (let i = 0; i < data.length; i++) {
+            const left = i % rowLen >= bpp ? out[i - bpp] : 0;
+            out[i] = (data[i] + left) & 0xff;
+          }
+          return out;
+        }
+        if (predictor === 12) {
+          const stride = rowLen + 1;
+          const rows = Math.floor(data.length / stride);
+          const out = new Uint8Array(rows * rowLen);
+          for (let r = 0; r < rows; r++) {
+            const filter = data[r * stride];
+            for (let c = 0; c < rowLen; c++) {
+              const raw = data[r * stride + 1 + c];
+              const left = c >= bpp ? out[r * rowLen + c - bpp] : 0;
+              const up = r > 0 ? out[(r - 1) * rowLen + c] : 0;
+              const upLeft = (r > 0 && c >= bpp) ? out[(r - 1) * rowLen + c - bpp] : 0;
+              let pred = 0;
+              if (filter === 1) pred = left;
+              else if (filter === 2) pred = up;
+              else if (filter === 3) pred = (left + up) >> 1;
+              else if (filter === 4) pred = paeth(left, up, upLeft);
+              out[r * rowLen + c] = (raw + pred) & 0xff;
+            }
+          }
+          return out;
         }
         return null;
       }
 
-      async function parseInteriorPdf(arrayBuffer) {
+      function parseInteriorPdf(arrayBuffer) {
+        return Promise.resolve().then(() => {
         const bytes = new Uint8Array(arrayBuffer);
+        const totalBytes = bytes.length;
+        const largePdf = totalBytes > 150 * 1024 * 1024;
         const decoder = new TextDecoder("latin1");
-        const raw = decoder.decode(bytes);
-        if (!raw.slice(0, 1024).includes("%PDF-")) {
+
+        const headerIdx = findAscii(bytes, "%PDF-", 0);
+        if (headerIdx === -1 || headerIdx > 1024) {
           throw new Error("File does not start with a %PDF- header.");
         }
+        // Detect encryption from the trailer region only (avoids false positives from content text).
+        if (findAscii(bytes, "/Encrypt", Math.max(0, totalBytes - 8192)) !== -1) {
+          throw new Error("This PDF is encrypted (password-protected). KDP requires an unencrypted PDF — remove the password before uploading.");
+        }
 
-        const structParts = [];
+        const structuralChunks = [];
+        const chunkMap = [];
+        let structuralLen = 0;
+        function pushStructChunk(fromByte, toByte) {
+          const len = toByte - fromByte;
+          if (len <= 0) return;
+          chunkMap.push({ strStart: structuralLen, strEnd: structuralLen + len, byteStart: fromByte });
+          structuralChunks.push(decoder.decode(bytes.subarray(fromByte, toByte)));
+          structuralLen += len + 1;
+        }
+        function strPosToByteOffset(strIdx) {
+          let lo = 0, hi = chunkMap.length - 1;
+          while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            const c = chunkMap[mid];
+            if (strIdx < c.strStart) hi = mid - 1;
+            else if (strIdx >= c.strEnd) lo = mid + 1;
+            else return c.byteStart + (strIdx - c.strStart);
+          }
+          return 0;
+        }
+
         const objStmJobs = [];
+        const streamLengths = new Map();
         let pos = 0;
 
-        while (pos < raw.length) {
-          const sIdx = raw.indexOf("stream", pos);
+        while (pos < totalBytes) {
+          const sIdx = findAscii(bytes, "stream", pos);
           if (sIdx === -1) {
-            structParts.push(raw.slice(pos));
+            pushStructChunk(pos, totalBytes);
             break;
           }
-          const prevChar = sIdx > 0 ? raw[sIdx - 1] : "\n";
+          const prev = sIdx > 0 ? bytes[sIdx - 1] : 0x0a;
+          const boundary = prev === 0x20 || prev === 0x0a || prev === 0x0d || prev === 0x09 || prev === 0x3e || prev === 0x5d || prev === 0x29;
           const afterPos = sIdx + 6;
           let dataStart = -1;
-          if (raw[afterPos] === "\r" && raw[afterPos + 1] === "\n") {
-            dataStart = afterPos + 2;
-          } else if (raw[afterPos] === "\n" || raw[afterPos] === "\r") {
-            dataStart = afterPos + 1;
-          }
-          const validBoundary = /[\s>\]\)]/.test(prevChar);
-          if (!validBoundary || dataStart === -1) {
-            structParts.push(raw.slice(pos, afterPos));
+          if (bytes[afterPos] === 0x0d && bytes[afterPos + 1] === 0x0a) dataStart = afterPos + 2;
+          else if (bytes[afterPos] === 0x0a || bytes[afterPos] === 0x0d) dataStart = afterPos + 1;
+          if (!boundary || dataStart === -1) {
+            pushStructChunk(pos, afterPos);
             pos = afterPos;
             continue;
           }
 
-          structParts.push(raw.slice(pos, dataStart));
-          const endIdx = raw.indexOf("endstream", dataStart);
-          if (endIdx === -1) {
-            pos = dataStart;
-            break;
-          }
+          pushStructChunk(pos, dataStart);
+          const endIdx = findAscii(bytes, "endstream", dataStart);
+          if (endIdx === -1) { pos = dataStart; break; }
 
-          const dictHint = raw.slice(Math.max(0, sIdx - 500), sIdx);
+          const hintStart = Math.max(0, sIdx - 1200);
+          const rawHint = decoder.decode(bytes.subarray(hintStart, sIdx));
+          const owners = [...rawHint.matchAll(/(\d+)\s+\d+\s+obj\b/g)];
+          const lastOwner = owners.length ? owners[owners.length - 1] : null;
+          const ownerId = lastOwner ? lastOwner[1] : null;
+          const dictHint = lastOwner ? rawHint.slice(lastOwner.index) : rawHint;
+          if (ownerId) streamLengths.set(ownerId, Math.max(0, endIdx - dataStart));
+
           if (/\/Type\s*\/ObjStm\b/.test(dictHint)) {
             let streamEnd = endIdx;
-            while (streamEnd > dataStart && (bytes[streamEnd - 1] === 10 || bytes[streamEnd - 1] === 13)) {
-              streamEnd--;
+            while (streamEnd > dataStart && (bytes[streamEnd - 1] === 0x0a || bytes[streamEnd - 1] === 0x0d)) streamEnd--;
+            let decodeParams = null;
+            const dpMatch = dictHint.match(/\/DecodeParms\s*(<<[^>]*>>)/);
+            if (dpMatch) {
+              const pm = dpMatch[1].match(/\/Predictor\s+(\d+)/);
+              const cm = dpMatch[1].match(/\/Columns\s+(\d+)/);
+              const com = dpMatch[1].match(/\/Colors\s+(\d+)/);
+              const bm = dpMatch[1].match(/\/BitsPerComponent\s+(\d+)/);
+              if (pm) decodeParams = { predictor: +pm[1], columns: cm ? +cm[1] : 1, colors: com ? +com[1] : 1, bitsPerComponent: bm ? +bm[1] : 8 };
             }
-            objStmJobs.push({
-              dictHint,
-              slice: bytes.subarray(dataStart, streamEnd)
-            });
+            objStmJobs.push({ dictHint, slice: bytes.subarray(dataStart, streamEnd), decodeParams, byteOffset: sIdx });
           }
           pos = endIdx;
         }
 
-        const structuralText = structParts.join("\n");
+        const structuralText = structuralChunks.join("\n");
         const objects = new Map();
+        const objectOffsets = new Map();
 
         const objRe = /(\d+)\s+\d+\s+obj\b([\s\S]*?)\bendobj\b/g;
         let m;
         while ((m = objRe.exec(structuralText)) !== null) {
-          objects.set(m[1], m[2]);
-        }
-
-        for (const job of objStmJobs) {
-          const nMatch = job.dictHint.match(/\/N\s+(\d+)/);
-          const firstMatch = job.dictHint.match(/\/First\s+(\d+)/);
-          if (!nMatch || !firstMatch) continue;
-          const nCount = parseInt(nMatch[1], 10);
-          const firstOffset = parseInt(firstMatch[1], 10);
-          const hasFlate = /\/Filter[\s\S]*\/FlateDecode\b/.test(job.dictHint);
-          const otherFilter = /\/Filter[\s\S]*\/(?:ASCIIHexDecode|ASCII85Decode|LZWDecode|RunLengthDecode)\b/.test(job.dictHint);
-          if (otherFilter) continue;
-
-          const inflated = hasFlate ? await inflateDeflateBytes(job.slice) : job.slice;
-          if (!inflated) continue;
-          const stmText = decoder.decode(inflated);
-          const tokens = stmText.slice(0, firstOffset).trim().split(/\s+/);
-          if (tokens.length < nCount * 2) continue;
-
-          for (let i = 0; i < nCount; i++) {
-            const objId = tokens[i * 2];
-            const relStart = parseInt(tokens[i * 2 + 1], 10);
-            const relEnd = i + 1 < nCount ? parseInt(tokens[(i + 1) * 2 + 1], 10) : (stmText.length - firstOffset);
-            if (!isNaN(relStart) && !isNaN(relEnd) && relEnd >= relStart) {
-              objects.set(objId, stmText.slice(firstOffset + relStart, firstOffset + relEnd));
-            }
+          const byteOff = strPosToByteOffset(m.index);
+          if (!objectOffsets.has(m[1]) || byteOff >= objectOffsets.get(m[1])) {
+            objects.set(m[1], m[2]);
+            objectOffsets.set(m[1], byteOff);
           }
         }
 
-        // 1. Page count: Catalog -> Root /Pages -> /Count, with leaf /Type /Page fallback
+        let skippedObjStm = 0;
+        let chain = Promise.resolve();
+        for (const job of objStmJobs) {
+          chain = chain.then(() => processOneObjStm(job, objects, objectOffsets, decoder)).then((n) => { skippedObjStm += n; });
+        }
+
+        return chain.then(() => {
+        // Indirect-reference resolvers (B1/B2/B6)
+        function parseBoxArray(s) {
+          const mm = String(s).match(/^\s*\[\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*\]/);
+          return mm ? mm.slice(1, 5).map(Number) : null;
+        }
+        function resolveBox(body, key) {
+          const inline = body.match(new RegExp("\\/" + key + "\\s*\\[\\s*([-\\d.]+)\\s+([-\\d.]+)\\s+([-\\d.]+)\\s+([-\\d.]+)\\s*\\]"));
+          if (inline) return inline.slice(1, 5).map(Number);
+          const ref = body.match(new RegExp("\\/" + key + "\\s+(\\d+)\\s+\\d+\\s+R"));
+          if (ref && objects.has(ref[1])) {
+            const resolved = objects.get(ref[1]);
+            return resolveBox(resolved, key) || parseBoxArray(resolved);
+          }
+          return null;
+        }
+        function resolveInt(body, key) {
+          const mm = body.match(new RegExp("\\/" + key + "\\s+(\\d+)(\\s+\\d+\\s+R)?"));
+          if (!mm) return null;
+          if (mm[2] && objects.has(mm[1])) {
+            const resolved = objects.get(mm[1]);
+            const inner = resolved.match(/^\s*(-?\d+)/);
+            return inner ? parseInt(inner[1], 10) : resolveInt(resolved, key);
+          }
+          return mm[2] ? null : parseInt(mm[1], 10);
+        }
+
+        // 1. Page count: Catalog -> Root /Pages -> /Count (resolved), leaf /Type /Page fallback
         let rootPagesId = null;
         let leafPageCount = 0;
         let maxPagesCount = 0;
-        let mediaBoxPts = null;
+        let pageTrimBoxPts = null;
+        let pagesTrimBoxPts = null;
+        let pageMediaBoxPts = null;
+        let pagesMediaBoxPts = null;
+        let rotate = null;
+        const pageBoxes = [];
 
         for (const [, body] of objects) {
           if (/\/Type\s*\/Catalog\b/.test(body)) {
             const pRef = body.match(/\/Pages\s+(\d+)\s+\d+\s+R/);
             if (pRef) rootPagesId = pRef[1];
           } else if (/\/Type\s*\/Pages\b/.test(body)) {
-            const cMatch = body.match(/\/Count\s+(\d+)/);
-            if (cMatch) {
-              const cnt = parseInt(cMatch[1], 10);
-              if (cnt > maxPagesCount) maxPagesCount = cnt;
-            }
-            if (!mediaBoxPts) {
-              const mb = body.match(/\/MediaBox\s*\[\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*\]/);
-              if (mb) mediaBoxPts = mb.slice(1, 5).map(Number);
-            }
+            const cnt = resolveInt(body, "Count");
+            if (cnt !== null && cnt > maxPagesCount) maxPagesCount = cnt;
+            if (!pagesTrimBoxPts) pagesTrimBoxPts = resolveBox(body, "TrimBox");
+            if (!pagesMediaBoxPts) pagesMediaBoxPts = resolveBox(body, "MediaBox");
+            if (rotate === null) rotate = resolveInt(body, "Rotate");
           } else if (/\/Type\s*\/Page\b(?!s)/.test(body)) {
             leafPageCount++;
-            if (!mediaBoxPts) {
-              const mb = body.match(/\/MediaBox\s*\[\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*\]/);
-              if (mb) mediaBoxPts = mb.slice(1, 5).map(Number);
-            }
+            const t = resolveBox(body, "TrimBox");
+            const mb = resolveBox(body, "MediaBox");
+            if (t) pageBoxes.push(t); else if (mb) pageBoxes.push(mb);
+            if (!pageTrimBoxPts) pageTrimBoxPts = t;
+            if (!pageMediaBoxPts) pageMediaBoxPts = mb;
+            if (rotate === null) rotate = resolveInt(body, "Rotate");
           }
         }
 
         let rootPagesCount = 0;
         if (rootPagesId && objects.has(rootPagesId)) {
-          const rootBody = objects.get(rootPagesId);
-          const rc = rootBody.match(/\/Count\s+(\d+)/);
-          if (rc) rootPagesCount = parseInt(rc[1], 10);
+          rootPagesCount = resolveInt(objects.get(rootPagesId), "Count") || 0;
         }
-
         const pages = rootPagesCount || leafPageCount || maxPagesCount;
         if (!pages || pages <= 0) {
-          throw new Error("Could not locate PDF page tree (/Count or /Page objects). Encrypted or non-standard PDF?");
+          throw new Error("Could not locate the PDF page tree (/Count or /Page objects). The file may be damaged or use unsupported compression.");
         }
 
-        // 2. Trim box in inches from MediaBox (points / 72)
+        // 2. Trim dimensions in inches (B4: apply /Rotate)
+        const chosenTrim = pageTrimBoxPts || pagesTrimBoxPts;
+        const chosenMedia = pageMediaBoxPts || pagesMediaBoxPts;
+        const boxPts = chosenTrim || chosenMedia;
+        const trimBoxSource = chosenTrim ? "TrimBox" : (chosenMedia ? "MediaBox" : null);
+        const effRotate = ((rotate || 0) % 360);
         let trimWIn = null;
         let trimHIn = null;
-        if (mediaBoxPts && mediaBoxPts.length === 4 && mediaBoxPts.every((v) => !isNaN(v))) {
-          trimWIn = Math.abs(mediaBoxPts[2] - mediaBoxPts[0]) / 72;
-          trimHIn = Math.abs(mediaBoxPts[3] - mediaBoxPts[1]) / 72;
-        }
-
-        // 3. Font Embedding Audit
-        const embeddedFonts = [];
-        const unembeddedSet = new Set();
-
-        for (const [, body] of objects) {
-          if (/\/Type\s*\/FontDescriptor\b/.test(body)) {
-            const fnMatch = body.match(/\/FontName\s*\/([^\s/<>\[\]()]+)/);
-            const rawName = fnMatch ? fnMatch[1] : "UnnamedFont";
-            const cleanName = rawName.replace(/^[A-Z]{6}\+/, "");
-            if (/\/FontFile(?:2|3)?\b/.test(body)) {
-              embeddedFonts.push(cleanName);
-            } else {
-              unembeddedSet.add(cleanName);
-            }
+        if (boxPts && boxPts.length === 4 && boxPts.every((v) => !isNaN(v))) {
+          trimWIn = Math.abs(boxPts[2] - boxPts[0]) / 72;
+          trimHIn = Math.abs(boxPts[3] - boxPts[1]) / 72;
+          if (effRotate === 90 || effRotate === 270) {
+            const tmp = trimWIn; trimWIn = trimHIn; trimHIn = tmp;
           }
         }
 
-        for (const [, body] of objects) {
-          if (/\/Type\s*\/Font\b/.test(body)) {
-            if (/\/Subtype\s*\/(?:Type0|Type3)\b/.test(body)) continue;
-            const hasDescRef = /\/FontDescriptor\s+\d+\s+\d+\s+R/.test(body);
-            const hasInlineDesc = /\/FontDescriptor\s*<</.test(body);
-            if (!hasDescRef) {
-              if (hasInlineDesc && /\/FontFile(?:2|3)?\b/.test(body)) continue;
-              const bfMatch = body.match(/\/BaseFont\s*\/([^\s/<>\[\]()]+)/);
-              const rawName = bfMatch ? bfMatch[1] : "UnknownFont";
-              unembeddedSet.add(rawName.replace(/^[A-Z]{6}\+/, ""));
+        // Mixed-size detection (B12)
+        let mixedSizes = false;
+        if (pageBoxes.length > 1) {
+          const key0 = pageBoxes[0].map((v) => Math.round(v)).join(",");
+          for (let i = 1; i < pageBoxes.length; i++) {
+            if (pageBoxes[i].map((v) => Math.round(v)).join(",") !== key0) { mixedSizes = true; break; }
+          }
+        }
+
+        // 3. Font embedding audit (B5/B6/B7/B17)
+        const fontProgramStatus = new Map();
+        for (const [id, body] of objects) {
+          if (!/\/Type\s*\/FontDescriptor\b/.test(body)) continue;
+          const fnMatch = body.match(/\/FontName\s*\/([^\s/<>\[\]()]+)/);
+          const name = pdfNameDecode(fnMatch ? fnMatch[1] : "UnnamedFont").replace(/^[A-Z]{6}\+/, "");
+          const fileKey = body.match(/\/(FontFile3|FontFile2|FontFile)\b/);
+          if (!fileKey) {
+            fontProgramStatus.set(id, { name, ok: false, reason: "no embedded font program" });
+            continue;
+          }
+          const ref = body.match(new RegExp("\\/" + fileKey[1] + "\\s+(\\d+)\\s+\\d+\\s+R"));
+          if (ref && streamLengths.has(ref[1])) {
+            const len = streamLengths.get(ref[1]);
+            fontProgramStatus.set(id, { name, ok: len > 0, reason: len > 0 ? "" : "empty font program stream" });
+          } else {
+            fontProgramStatus.set(id, { name, ok: true, reason: "" });
+          }
+        }
+
+        const embeddedFonts = [];
+        const unembeddedSet = new Set();
+        for (const [id, body] of objects) {
+          if (!/\/Type\s*\/Font\b/.test(body)) continue;
+          const sub = (body.match(/\/Subtype\s*\/([^\s/<>\[\]()]+)/) || [])[1] || "";
+          const baseName = (body.match(/\/BaseFont\s*\/([^\s/<>\[\]()]+)/) || [])[1];
+          const label = pdfNameDecode(baseName || "UnknownFont").replace(/^[A-Z]{6}\+/, "");
+          if (sub === "Type3") { unembeddedSet.add(label + " [Type3]"); continue; }
+          if (sub === "Type0") {
+            const desc = body.match(/\/DescendantFonts\s*\[\s*(\d+)\s+\d+\s+R\s*\]/);
+            let handled = false;
+            if (desc && objects.has(desc[1])) {
+              const cidBody = objects.get(desc[1]);
+              const dRef = cidBody.match(/\/FontDescriptor\s+(\d+)\s+\d+\s+R/);
+              if (dRef && fontProgramStatus.has(dRef[1])) {
+                const st = fontProgramStatus.get(dRef[1]);
+                if (st.ok) embeddedFonts.push(st.name || label); else unembeddedSet.add(st.name || label);
+                handled = true;
+              }
             }
+            if (!handled) unembeddedSet.add(label);
+            continue;
+          }
+          const dRef = body.match(/\/FontDescriptor\s+(\d+)\s+\d+\s+R/);
+          if (dRef && fontProgramStatus.has(dRef[1])) {
+            const st = fontProgramStatus.get(dRef[1]);
+            if (st.ok) embeddedFonts.push(st.name || label); else unembeddedSet.add(st.name || label);
+          } else if (/\/FontFile(?:2|3)?\b/.test(body)) {
+            embeddedFonts.push(label);
+          } else {
+            unembeddedSet.add(label);
           }
         }
 
@@ -1333,57 +1500,101 @@
           pages,
           trimWIn,
           trimHIn,
-          embeddedFonts,
-          unembeddedFonts: Array.from(unembeddedSet)
+          trimBoxSource,
+          rotate: effRotate,
+          mixedSizes,
+          embeddedFonts: Array.from(new Set(embeddedFonts)),
+          unembeddedFonts: Array.from(unembeddedSet),
+          skippedObjStm,
+          largePdf
         };
+        });
+      });
       }
 
-      async function handlePdfFile(file) {
-        if (!file) return;
+      function processOneObjStm(job, objects, objectOffsets, decoder) {
+        const nMatch = job.dictHint.match(/\/N\s+(\d+)/);
+        const firstMatch = job.dictHint.match(/\/First\s+(\d+)/);
+        if (!nMatch || !firstMatch) return Promise.resolve(1);
+        const nCount = parseInt(nMatch[1], 10);
+        const firstOffset = parseInt(firstMatch[1], 10);
+        const hasFlate = /\/Filter[\s\S]*\/FlateDecode\b/.test(job.dictHint);
+        const otherFilter = /\/Filter[\s\S]*\/(?:ASCIIHexDecode|ASCII85Decode|LZWDecode|RunLengthDecode|DCTDecode|JBIG2Decode|CCITTFaxDecode)\b/.test(job.dictHint);
+        if (otherFilter) return Promise.resolve(1);
+        const inflateP = hasFlate ? inflateDeflateBytes(job.slice) : Promise.resolve(job.slice);
+        return inflateP.then((inflated) => {
+          if (!inflated) return 1;
+          if (job.decodeParams) {
+            const pred = applyPredictor(inflated, job.decodeParams);
+            if (pred) inflated = pred; else return 1;
+          }
+          const stmText = decoder.decode(inflated);
+          const tokens = stmText.slice(0, firstOffset).trim().split(/\s+/);
+          if (tokens.length < nCount * 2) return 1;
+          for (let i = 0; i < nCount; i++) {
+            const objId = tokens[i * 2];
+            const relStart = parseInt(tokens[i * 2 + 1], 10);
+            const relEnd = i + 1 < nCount ? parseInt(tokens[(i + 1) * 2 + 1], 10) : (stmText.length - firstOffset);
+            const prevOff = objectOffsets.has(objId) ? objectOffsets.get(objId) : -1;
+            if (!isNaN(relStart) && !isNaN(relEnd) && relEnd >= relStart && job.byteOffset >= prevOff) {
+              objects.set(objId, stmText.slice(firstOffset + relStart, firstOffset + relEnd));
+              objectOffsets.set(objId, job.byteOffset);
+            }
+          }
+          return 0;
+        });
+      }
+
+      function handlePdfFile(file) {
+        if (!file) return Promise.resolve();
         const looksPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
         if (!looksPdf) {
           pdfDropzoneTitle.textContent = "Not a PDF file";
           pdfDropzoneSub.textContent = "Please drop an interior manuscript .pdf";
-          return;
+          return Promise.resolve();
         }
         pdfDropzoneTitle.textContent = `Parsing ${file.name}...`;
-        pdfDropzoneSub.textContent = "Scanning page tree, MediaBox & font streams in browser memory";
-        try {
-          const buf = await file.arrayBuffer();
-          const result = await parseInteriorPdf(buf);
-          const previousPages = state.pages;
-          state.interiorPdf = {
-            fileName: file.name,
-            previousPages,
-            pages: result.pages,
-            trimWIn: result.trimWIn,
-            trimHIn: result.trimHIn,
-            embeddedCount: result.embeddedFonts.length,
-            unembeddedFonts: result.unembeddedFonts
-          };
+        pdfDropzoneSub.textContent = "Scanning page tree, TrimBox/MediaBox & font streams in browser memory";
+        return file.arrayBuffer()
+          .then((buf) => parseInteriorPdf(buf))
+          .then((result) => {
+            const previousPages = state.pages;
+            state.interiorPdf = {
+              fileName: file.name,
+              previousPages,
+              pages: result.pages,
+              trimWIn: result.trimWIn,
+              trimHIn: result.trimHIn,
+              trimBoxSource: result.trimBoxSource,
+              embeddedCount: result.embeddedFonts.length,
+              unembeddedFonts: result.unembeddedFonts,
+              mixedSizes: result.mixedSizes,
+              skippedObjStm: result.skippedObjStm
+            };
 
-          state.pages = result.pages;
-          pageInput.value = state.pages;
-          pageSlider.value = Math.min(Number(pageSlider.max), Math.max(Number(pageSlider.min), state.pages));
-          btnClearPdf.classList.remove("hidden");
+            state.pages = result.pages;
+            pageInput.value = state.pages;
+            pageSlider.value = Math.min(Number(pageSlider.max), Math.max(Number(pageSlider.min), state.pages));
+            btnClearPdf.classList.remove("hidden");
 
-          const trimStr = result.trimWIn !== null ? `${result.trimWIn.toFixed(2)}" × ${result.trimHIn.toFixed(2)}"` : "Trim N/A";
-          const fontStr = result.unembeddedFonts.length > 0
-            ? `${result.unembeddedFonts.length} unembedded font(s)`
-            : `${result.embeddedFonts.length} font(s) embedded`;
-          pdfDropzoneTitle.textContent = file.name;
-          pdfDropzoneSub.textContent = `${result.pages}p · ${trimStr} · ${fontStr}`;
-          renderCoverInspector();
-        } catch (err) {
-          state.interiorPdf = {
-            fileName: file.name,
-            error: err && err.message ? err.message : "Unable to parse PDF"
-          };
-          btnClearPdf.classList.remove("hidden");
-          pdfDropzoneTitle.textContent = file.name;
-          pdfDropzoneSub.textContent = state.interiorPdf.error;
-          renderCoverInspector();
-        }
+            const trimStr = result.trimWIn !== null ? `${result.trimWIn.toFixed(2)}" × ${result.trimHIn.toFixed(2)}"` : "Trim N/A";
+            const fontStr = result.unembeddedFonts.length > 0
+              ? `${result.unembeddedFonts.length} unembedded font(s)`
+              : `${result.embeddedFonts.length} font(s) embedded`;
+            pdfDropzoneTitle.textContent = file.name;
+            pdfDropzoneSub.textContent = `${result.pages}p · ${trimStr} · ${fontStr}`;
+            renderCoverInspector();
+          })
+          .catch((err) => {
+            state.interiorPdf = {
+              fileName: file.name,
+              error: err && err.message ? err.message : "Unable to parse PDF"
+            };
+            btnClearPdf.classList.remove("hidden");
+            pdfDropzoneTitle.textContent = file.name;
+            pdfDropzoneSub.textContent = state.interiorPdf.error;
+            renderCoverInspector();
+          });
       }
 
       function clearInteriorPdf() {
@@ -1510,8 +1721,14 @@
       document.getElementById("btnExportPng").addEventListener("click", () => {
         const link = document.createElement("a");
         const g = computeGeometry();
-        link.download = `kdp-preflight-${g.binding}-${g.trimW}x${g.trimH}-${g.pages}p.png`;
-        link.href = canvas.toDataURL("image/png");
+        link.download = `kdp-preflight-${g.binding}-${g.trimW}x${g.trimH}-${g.pages}p-300dpi.png`;
+        // Render a full 300-DPI proof to an offscreen canvas, then restore the on-screen preview.
+        const proof = document.createElement("canvas");
+        exportCanvas = proof;
+        renderCanvas(g, { export: true });
+        link.href = proof.toDataURL("image/png");
+        exportCanvas = null;
+        renderCanvas(g);
         link.click();
       });
 
@@ -1519,14 +1736,14 @@
         const items = [];
         const paper = PAPER_FACTORS[state.paperType];
 
-        // 1. Hardcover page check
+        // 1. Page-count validation (binding-specific; no silent clamping of the spine math)
         if (g.binding === "hardcover") {
-          if (g.pages < 75) {
-            items.push({ type: "fail", tag: "FAIL", title: "Below KDP Hardcover Minimum", desc: `${g.pages} pages is below KDP's 75-page Case Laminate minimum.` });
+          if (g.pages < 75 || g.pages > 550) {
+            items.push({ type: "fail", tag: "FAIL", title: "Hardcover Page Count Out of Bounds", desc: `${g.pages} pages is outside KDP's 75–550 page Case Laminate range.` });
           } else if (g.pages === 75) {
             items.push({ type: "warn", tag: "WARN", title: "Borderline Hardcover Page Count (75p)", desc: "Recommended >= 76 pages for safe KDP hardcover binding tolerance." });
           } else {
-            items.push({ type: "pass", tag: "PASS", title: `Hardcover Page Count Valid (${g.pages}p)`, desc: "Meets KDP Case Laminate minimum requirement (>= 75 pages)." });
+            items.push({ type: "pass", tag: "PASS", title: `Hardcover Page Count Valid (${g.pages}p)`, desc: "Meets KDP Case Laminate range (75–550 pages)." });
           }
           if (!paper.hcAllowed) {
             items.push({ type: "warn", tag: "WARN", title: "Cream Paper Selected on Hardcover", desc: "KDP Case Laminate hardcovers generally require White Paper (BW or Color)." });
@@ -1537,6 +1754,16 @@
           } else {
             items.push({ type: "pass", tag: "PASS", title: `Paperback Page Count Valid (${g.pages}p)`, desc: "Within KDP's 24–828 page trim specification." });
           }
+        }
+
+        // Odd page count informational note (spine width uses the entered count; the blank verso is an interior leaf)
+        if (g.pages % 2 === 1) {
+          items.push({
+            type: "info",
+            tag: "INFO",
+            title: `Odd Page Count (${g.pages}p)`,
+            desc: "KDP spine width is calculated from the entered page count. The blank verso is an interior leaf and does not change the spine — confirm the final number against KDP's Cover Calculator."
+          });
         }
 
         // 2. Spine Text Rule (< 79 pages)
@@ -1615,7 +1842,7 @@
           });
         }
 
-        // 5. Interior PDF Pre-Flight Audit (v1.1)
+        // 5. Interior PDF Pre-Flight Audit (v1.2)
         if (state.interiorPdf) {
           const pdf = state.interiorPdf;
           if (pdf.error) {
@@ -1636,22 +1863,37 @@
             });
 
             if (pdf.trimWIn !== null && pdf.trimHIn !== null) {
+              const srcLabel = pdf.trimBoxSource || "MediaBox";
               const noBleedMatch = Math.abs(pdf.trimWIn - g.trimW) <= 0.03 && Math.abs(pdf.trimHIn - g.trimH) <= 0.03;
-              const bleedMatch = Math.abs(pdf.trimWIn - (g.trimW + 0.125)) <= 0.03 && Math.abs(pdf.trimHIn - (g.trimH + 0.25)) <= 0.03;
-              if (noBleedMatch || bleedMatch) {
+              const fullBleedMatch = pdf.trimBoxSource !== "TrimBox" && Math.abs(pdf.trimWIn - (g.trimW + 0.125)) <= 0.03 && Math.abs(pdf.trimHIn - (g.trimH + 0.25)) <= 0.03;
+              const symmetricBleed = pdf.trimBoxSource !== "TrimBox" && Math.abs(pdf.trimWIn - (g.trimW + 0.25)) <= 0.03 && Math.abs(pdf.trimHIn - (g.trimH + 0.25)) <= 0.03;
+              if (symmetricBleed) {
+                items.push({
+                  type: "warn",
+                  tag: "WARN",
+                  title: `Symmetric Bleed Detected (${pdf.trimWIn.toFixed(2)}" × ${pdf.trimHIn.toFixed(2)}")`,
+                  desc: `This interior has 0.125" bleed on all four sides, including the spine edge. KDP full-bleed interiors bleed only on the three non-spine edges: ${g.trimW.toFixed(2)}" → ${(g.trimW + 0.125).toFixed(3)}" wide, ${(g.trimH + 0.25).toFixed(2)}" tall. Remove the spine-edge bleed.`
+                });
+              } else if (noBleedMatch || fullBleedMatch) {
+                let trimDesc;
+                if (pdf.trimBoxSource === "TrimBox") {
+                  trimDesc = `Matches selected ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}" cover trim (read from PDF TrimBox).`;
+                } else if (fullBleedMatch) {
+                  trimDesc = `Matches ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}" with KDP full-bleed allowance (+0.125" W, +0.25" H via MediaBox).`;
+                } else {
+                  trimDesc = `Matches selected ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}" cover trim (no bleed, via MediaBox).`;
+                }
                 items.push({
                   type: "pass",
                   tag: "PASS",
                   title: `Interior Trim Matches (${pdf.trimWIn.toFixed(2)}" × ${pdf.trimHIn.toFixed(2)}")`,
-                  desc: bleedMatch
-                    ? `Matches ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}" with KDP full-bleed allowance (+0.125" W, +0.25" H).`
-                    : `Matches selected ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}" cover trim (no bleed).`
+                  desc: trimDesc
                 });
               } else {
                 items.push({
                   type: "warn",
                   tag: "WARN",
-                  title: `Interior Trim Mismatch (${pdf.trimWIn.toFixed(2)}" × ${pdf.trimHIn.toFixed(2)}")`,
+                  title: `Interior Trim Mismatch (${pdf.trimWIn.toFixed(2)}" × ${pdf.trimHIn.toFixed(2)}" via ${srcLabel})`,
                   desc: `Cover is set to ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}". Update Trim Size so wrap dimensions match KDP interior.`
                 });
               }
@@ -1680,6 +1922,23 @@
                 desc: "Interior PDF uses outlined paths or rasterized pages with no unembedded font references."
               });
             }
+
+            if (pdf.mixedSizes) {
+              items.push({
+                type: "warn",
+                tag: "WARN",
+                title: "Mixed Page Sizes Detected",
+                desc: "This interior PDF contains pages of different TrimBox/MediaBox sizes. KDP expects a uniform page size across the whole interior."
+              });
+            }
+            if (pdf.skippedObjStm > 0) {
+              items.push({
+                type: "warn",
+                tag: "WARN",
+                title: `Unsupported Object Streams Skipped (${pdf.skippedObjStm})`,
+                desc: "Some compressed object streams could not be decoded (unsupported filter or missing DecompressionStream). Page count and font audit may be incomplete."
+              });
+            }
           }
         }
 
@@ -1704,19 +1963,37 @@
         ctx.restore();
       }
 
-      function renderCanvas(g) {
-        const pad = 42;
-        const maxW = 1160 - pad * 2;
-        const maxH = 740 - pad * 2;
-        const scale = Math.min(maxW / g.fullW, maxH / g.fullH);
-        const drawW = Math.round(g.fullW * scale);
-        const drawH = Math.round(g.fullH * scale);
+      function renderCanvas(g, opts) {
+        const isExport = !!(opts && opts.export);
+        const cvs = (isExport && exportCanvas) ? exportCanvas : canvas;
+        ctx = cvs.getContext("2d");
+        const dpr = isExport ? 1 : Math.min(2, window.devicePixelRatio || 1);
+        const pad = isExport ? 0 : 42;
+        let scale, drawW, drawH;
+        if (isExport) {
+          scale = 300; // px per inch → full 300-DPI proof
+          drawW = Math.round(g.fullW * scale);
+          drawH = Math.round(g.fullH * scale);
+        } else {
+          const maxW = 1160 - pad * 2;
+          const maxH = 740 - pad * 2;
+          scale = Math.min(maxW / g.fullW, maxH / g.fullH);
+          drawW = Math.round(g.fullW * scale);
+          drawH = Math.round(g.fullH * scale);
+        }
+        const cssW = drawW + pad * 2;
+        const cssH = drawH + pad * 2;
 
-        canvas.width = drawW + pad * 2;
-        canvas.height = drawH + pad * 2;
+        cvs.width = Math.round(cssW * dpr);
+        cvs.height = Math.round(cssH * dpr);
+        if (!isExport) {
+          cvs.style.width = cssW + "px";
+          cvs.style.height = cssH + "px";
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         ctx.fillStyle = "#090B0D";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, cssW, cssH);
 
         const ox = pad;
         const oy = pad;
@@ -1878,7 +2155,7 @@
         "best", "#1", "bestseller", "best seller", "free", "top rated", "top-rated",
         "sale", "discount", "award winning", "award-winning", "amazon", "kindle", "guaranteed"
       ];
-      const ALLOWED_HTML_TAGS = new Set(["h4", "h5", "h6", "p", "br", "b", "i", "ul", "ol", "li", "em", "strong"]);
+      const ALLOWED_HTML_TAGS = new Set(["h4", "h5", "h6", "p", "br", "b", "i", "ul", "ol", "li", "em", "u"]);
 
       const kwContainer = document.getElementById("keywordRows");
       const kwInputs = [];
@@ -1904,12 +2181,40 @@
       const metaDesc = document.getElementById("metaDesc");
       [metaTitle, metaSubtitle, metaDesc].forEach((el) => el.addEventListener("input", evaluateMetadata));
 
+      const STOP_WORDS = new Set([
+        "a", "an", "the", "and", "or", "but", "for", "with", "without", "in", "on", "at", "to", "of", "by",
+        "from", "into", "onto", "over", "under", "up", "down", "your", "you", "our", "we", "their", "his", "her",
+        "its", "this", "that", "these", "those", "is", "are", "was", "were", "be", "been", "being", "it", "as",
+        "not", "no", "via", "per", "plus", "vs", "each", "every"
+      ]);
+
       function tokenize(str) {
         return (str || "")
           .toLowerCase()
           .replace(/[^\p{L}\p{N}\s-]/gu, " ")
           .split(/\s+/)
-          .filter((w) => w.length >= 2);
+          .flatMap((w) => (w.includes("-") ? w.split("-") : [w]))
+          .filter((w) => w.length >= 2 && !STOP_WORDS.has(w));
+      }
+
+      // Light normalization so plurals/possessives/gerunds compare equal (trail == trails, trail's == trail).
+      function stemWord(w) {
+        let s = w.toLowerCase().replace(/'s$/i, "");
+        if (s.length > 3) {
+          if (/ies$/.test(s)) s = s.slice(0, -3) + "y";
+          else if (/(?:ches|shes|ses|xes|zes)$/.test(s)) s = s.slice(0, -2);
+          else if (/s$/.test(s) && !/ss$/.test(s) && !/us$/.test(s) && !/is$/.test(s)) s = s.slice(0, -1);
+          else if (/ing$/.test(s) && s.length > 6) s = s.slice(0, -3);
+        }
+        return s;
+      }
+
+      // B24: word boundaries that treat hyphen/apostrophe as part of a word, so `best` no longer flags `best-selling`
+      // and `#1` no longer flags `#10`/`#1st`.
+      function bannedWordRe(bw) {
+        if (bw === "#1") return /#1(?![0-9A-Za-z])/i;
+        const escaped = bw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return new RegExp(`(?<![\\p{L}\\p{N}-])${escaped}(?![\\p{L}\\p{N}-])`, "iu");
       }
 
       function evaluateMetadata() {
@@ -1938,7 +2243,7 @@
           ruleStatus.style.color = "var(--fail)";
         }
 
-        const titleWords = new Set(tokenize(title + " " + sub));
+        const titleWords = new Set(tokenize(title + " " + sub).map(stemWord));
         const seenAcrossBoxes = new Map();
 
         kwInputs.forEach((inp, idx) => {
@@ -1956,9 +2261,7 @@
 
           const lowerVal = val.toLowerCase();
           BANNED_KEYWORDS.forEach((bw) => {
-            const escaped = bw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            const re = bw === "#1" ? /#1/i : new RegExp(`\\b${escaped}\\b`, "i");
-            if (re.test(lowerVal)) {
+            if (bannedWordRe(bw).test(lowerVal)) {
               flags.push(`<span class="flag-chip tag-fail">Banned claim: "${bw}"</span>`);
             }
           });
@@ -1967,11 +2270,12 @@
           const dupTitle = [];
           const dupOther = [];
           words.forEach((w) => {
-            if (titleWords.has(w) && !dupTitle.includes(w)) dupTitle.push(w);
-            if (seenAcrossBoxes.has(w) && seenAcrossBoxes.get(w) !== idx + 1 && !dupOther.includes(w)) {
-              dupOther.push(`${w} (#${seenAcrossBoxes.get(w)})`);
-            } else if (!seenAcrossBoxes.has(w)) {
-              seenAcrossBoxes.set(w, idx + 1);
+            const sw = stemWord(w);
+            if (titleWords.has(sw) && !dupTitle.includes(w)) dupTitle.push(w);
+            if (seenAcrossBoxes.has(sw) && seenAcrossBoxes.get(sw) !== idx + 1 && !dupOther.includes(w)) {
+              dupOther.push(`${w} (#${seenAcrossBoxes.get(sw)})`);
+            } else if (!seenAcrossBoxes.has(sw)) {
+              seenAcrossBoxes.set(sw, idx + 1);
             }
           });
 
@@ -1999,22 +2303,53 @@
           statusItems.push({ type: "pass", tag: "PASS", title: `Description Length Valid (${descLen} / 4,000)`, desc: "Fits cleanly within Amazon KDP HTML capacity." });
         }
 
-        // Tag audit
-        const tagMatches = [...html.matchAll(/<\/?([a-zA-Z0-9]+)(?:\s+([^>]*))?>/g)];
+        // Tag audit (B13/B14): allowlist + stack-based balance/nesting check
+        const tagRe = /<\/?([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^>]*)?)\s*\/?>/g;
+        const VOID_TAGS = new Set(["br"]);
         const badTags = new Set();
+        const openStack = [];
         let hasInlineStyle = false;
-        tagMatches.forEach((m) => {
-          const tag = m[1].toLowerCase();
+        let tagParseError = null;
+        let tm;
+        while ((tm = tagRe.exec(html)) !== null) {
+          const full = tm[0];
+          const tag = tm[1].toLowerCase();
+          const attrs = tm[2] || "";
+          const isClose = full.charAt(1) === "/";
+          const isSelfClose = /\/\s*>$/.test(full);
           if (!ALLOWED_HTML_TAGS.has(tag)) badTags.add(tag);
-          if (m[2] && /\bstyle\s*=|\bon\w+\s*=/i.test(m[2])) hasInlineStyle = true;
-        });
+          if (/\bstyle\s*=|\bon[a-z]+\s*=/i.test(attrs)) hasInlineStyle = true;
+          if (isClose) {
+            const top = openStack[openStack.length - 1];
+            if (top === tag) {
+              openStack.pop();
+            } else {
+              const idx = openStack.lastIndexOf(tag);
+              if (!tagParseError) {
+                tagParseError = idx !== -1
+                  ? `Mismatched nesting: <${openStack[openStack.length - 1]}> closed by </${tag}>`
+                  : `Stray closing tag </${tag}>`;
+              }
+              if (idx !== -1) openStack.splice(idx, 1);
+            }
+          } else if (!isSelfClose && !VOID_TAGS.has(tag)) {
+            openStack.push(tag);
+          }
+        }
+        if (!tagParseError && openStack.length > 0) {
+          tagParseError = `Unclosed tag${openStack.length > 1 ? "s" : ""}: ${openStack.map((t) => "<" + t + ">").join(", ")}`;
+        }
 
-        if (badTags.size > 0 || hasInlineStyle) {
+        if (badTags.size > 0 || hasInlineStyle || tagParseError) {
+          const reasons = [];
+          if (badTags.size > 0) reasons.push(`unsupported tag${badTags.size > 1 ? "s" : ""}: ${[...badTags].join(", ")}`);
+          if (hasInlineStyle) reasons.push("inline style/event attribute");
+          if (tagParseError) reasons.push(escHtml(tagParseError));
           statusItems.push({
             type: "fail",
             tag: "FAIL",
-            title: "Disallowed HTML Tags or Inline Attributes",
-            desc: `Remove unsupported tags (${[...badTags].join(", ") || "inline style/event"}) — KDP strips or rejects them.`
+            title: "Disallowed HTML Tags or Invalid Structure",
+            desc: `Remove/repair ${reasons.join("; ")} — KDP strips or rejects them.`
           });
         } else if (html.trim()) {
           statusItems.push({
@@ -2025,12 +2360,8 @@
           });
         }
 
-        // Banned words in description
-        const descBannedHits = BANNED_KEYWORDS.filter((bw) => {
-          const escaped = bw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          const re = bw === "#1" ? /#1/i : new RegExp(`\\b${escaped}\\b`, "i");
-          return re.test(html);
-        });
+        // Banned words in description (B24 boundary rules)
+        const descBannedHits = BANNED_KEYWORDS.filter((bw) => bannedWordRe(bw).test(html));
         if (descBannedHits.length) {
           statusItems.push({
             type: "warn",
