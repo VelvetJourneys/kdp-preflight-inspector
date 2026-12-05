@@ -1,4 +1,4 @@
-# KDP Pre-Flight Inspector (v1.2)
+# KDP Pre-Flight Inspector (v1.3.1)
 
 A 100% browser-local, zero-dependency, open-source pre-flight QA utility for Amazon KDP publishers, book production studios, and indie authors.
 
@@ -23,6 +23,11 @@ A 100% browser-local, zero-dependency, open-source pre-flight QA utility for Ama
    - Counts exact **UTF-8 bytes** (`<= 50 bytes` per box) via `TextEncoder`, catching multi-byte accented characters (`ó`, `é`, `ñ`) that break standard character counters.
    - Flags words duplicated from Title/Subtitle or across keyword boxes, plus KDP banned promotional claims (`best`, `#1`, `bestseller`, `free`, etc.).
    - Audits Description HTML (`<= 4,000` chars) against KDP-sanctioned tags and previews the first ~220 characters visible above Amazon's mobile *"Read more"* fold.
+
+4. **EPUB 3 / EU Accessibility Act (EAA) & `$0.15/MB` Delivery-Cost Auditor (v1.3.1)**
+   - Drop any `.epub` file to inspect its binary ZIP Central Directory, `mimetype`, OPF `<package version>`, and XHTML spine 100% locally in browser memory via `DecompressionStream` (`?demo=epub` loads a realistic legacy EPUB 2 demo), with streaming zip-bomb size protection and proper `encryption.xml` font-obfuscation detection.
+   - Flags **Directive EU 2019/882 (EAA)** blockers effective June 28, 2025: legacy EPUB 2.0 packaging, missing `<nav epub:type="toc">` navigation document, missing mandatory `schema:accessMode` / `accessModeSufficient` / `accessibilityFeature` / `accessibilityHazard` tags (plus recommended `accessibilitySummary` / `dcterms:conformsTo`), missing image `alt` attributes or unlabelled inline `<svg>`, language attributes, and skipped heading hierarchy (`h1` → `h3`).
+   - Calculates KDP's **`$0.15/MB` eBook delivery fee** (`70%` tier for US `$2.99–$12.99` vs `35%` tier net royalty comparison) and ranks the 8 heaviest archive assets causing margin drag.
 
 ## Run Locally or Host for Free
 

@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KDP Pre-Flight Inspector — Free Browser-Local Cover, Spine, PDF Font &amp; Keyword QA</title>
-  <meta name="description" content="100% browser-local Amazon KDP pre-flight tool: exact Paperback and Case Laminate Hardcover spine/wrap math, interior PDF TrimBox/MediaBox &amp; unembedded font audit, safe-zone overlay inspector, and 50-byte UTF-8 keyword linter." />
+  <title>KDP Pre-Flight Inspector — Free Browser-Local Cover, PDF, EPUB 3 EAA &amp; Keyword QA</title>
+  <meta name="description" content="100% browser-local Amazon KDP pre-flight tool: exact Paperback &amp; Hardcover spine/wrap math, interior PDF TrimBox &amp; font audit, EPUB 3 EU EAA accessibility &amp; $0.15/MB delivery fee check, and 50-byte UTF-8 keyword linter." />
   <link rel="canonical" href="https://velvetjourneys.github.io/kdp-preflight-inspector/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://velvetjourneys.github.io/kdp-preflight-inspector/" />
-  <meta property="og:title" content="KDP Pre-Flight Inspector — Free &amp; Open-Source Print QA" />
-  <meta property="og:description" content="100% browser-local Amazon KDP cover/spine calculator, interior PDF TrimBox &amp; font audit, safe-zone overlay inspector, and 50-byte UTF-8 keyword linter. Zero uploads." />
+  <meta property="og:title" content="KDP Pre-Flight Inspector — Free &amp; Open-Source Print, PDF &amp; EPUB 3 QA" />
+  <meta property="og:description" content="100% browser-local Amazon KDP cover/spine calculator, interior PDF TrimBox &amp; font audit, EPUB 3 EU EAA &amp; $0.15/MB royalty audit, and 50-byte UTF-8 keyword linter. Zero uploads." />
   <meta property="og:image" content="https://velvetjourneys.github.io/kdp-preflight-inspector/assets/og-preview-1200x630.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="KDP Pre-Flight Inspector — Free &amp; Open-Source Print QA" />
-  <meta name="twitter:description" content="100% browser-local Amazon KDP cover/spine calculator, interior PDF font audit, safe-zone overlay inspector, and 50-byte UTF-8 keyword linter." />
+  <meta name="twitter:title" content="KDP Pre-Flight Inspector — Free &amp; Open-Source Print, PDF &amp; EPUB 3 QA" />
+  <meta name="twitter:description" content="100% browser-local Amazon KDP cover/spine calculator, interior PDF font audit, EPUB 3 EU EAA accessibility &amp; $0.15/MB fee check, and 50-byte UTF-8 keyword linter." />
   <meta name="twitter:image" content="https://velvetjourneys.github.io/kdp-preflight-inspector/assets/og-preview-1200x630.jpg" />
   <script type="application/ld+json">
   {
@@ -35,7 +35,8 @@
           "Amazon KDP Paperback and Hardcover spine and full-wrap calculator",
           "Browser-local interior PDF page count sync, TrimBox/MediaBox check, and embedded font audit",
           "Safe-zone and ISBN barcode clear-zone overlay inspector",
-          "50-byte UTF-8 KDP keyword linter and sanctioned HTML audit"
+          "50-byte UTF-8 KDP keyword linter and sanctioned HTML audit",
+          "Browser-local EPUB 3 EU European Accessibility Act (EAA) checker and KDP $0.15/MB delivery fee calculator"
         ],
         "publisher": {
           "@type": "Organization",
@@ -92,6 +93,22 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Hardcovers require 75 to 550 pages and add board overhang (0.236 inches on height), spine board allowance (0.189 inches), 0.197-inch hinges, and 0.591-inch turn-in wrap allowances around all edges instead of 0.125-inch paperback bleed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does the EU European Accessibility Act (EAA) require for EPUB ebooks?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Enforced since June 28, 2025 under Directive EU 2019/882, commercial ebooks sold in the EU must meet EPUB Accessibility 1.1 and WCAG standards: EPUB 3 packaging, semantic heading hierarchy, navigation document (epub:type='toc'), descriptive image alt text, language attributes, and Schema.org accessibility metadata."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does Amazon KDP's $0.15 per MB eBook delivery fee affect 70% royalties?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On the 70% eBook royalty tier ($2.99 to $12.99 in the US store), KDP deducts roughly $0.15 per MB of delivered file size before calculating your 70% share: Royalty = 0.70 * (List Price - Delivery Cost). Heavy unoptimized images can cause the 35% tier (zero delivery fee) to pay more unless artwork is compressed."
             }
           }
         ]
@@ -860,6 +877,84 @@
 
     .whitelabel-strip strong { color: var(--text); }
 
+    /* EPUB / EAA Table & Meta Grid */
+    .epub-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 11.5px;
+    }
+
+    .epub-meta-item span {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+    }
+
+    .epub-meta-item strong {
+      display: block;
+      color: var(--text);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .epub-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #0B0E11;
+    }
+
+    .epub-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .epub-table th {
+      text-align: left;
+      padding: 9px 12px;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .epub-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(42, 50, 60, 0.55);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    .epub-table tr:last-child td { border-bottom: none; }
+
+    .epub-bar-track {
+      width: 90px;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .epub-bar-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 999px;
+    }
+
     /* Footer */
     .footer {
       margin-top: 28px;
@@ -889,18 +984,19 @@
       <div>
         <div class="brand-eyebrow">Velvet Studio Open-Source Print QA</div>
         <h1>KDP Pre-Flight Inspector</h1>
-        <p class="subtitle">Exact Paperback &amp; Case Laminate Hardcover wrap geometry, safe-zone overlay audit, and 50-byte UTF-8 keyword linter.</p>
+        <p class="subtitle">Exact Paperback &amp; Hardcover wrap geometry, PDF TrimBox &amp; font audit, EPUB 3 EU EAA &amp; $0.15/MB audit, and 50-byte UTF-8 keyword linter.</p>
       </div>
       <div class="pills">
         <span class="pill"><span class="pill-dot"></span>100% Local in Browser</span>
         <span class="pill">Zero File Uploads</span>
-        <span class="pill">v1.2 &middot; Free &amp; Open Source (MIT)</span>
+        <span class="pill">v1.3.1 &middot; Free &amp; Open Source (MIT)</span>
       </div>
     </header>
 
     <nav class="tabs" role="tablist" aria-label="Inspector sections">
       <button class="tab-btn active" data-tab="cover" role="tab" id="tab-btn-cover" aria-selected="true" aria-controls="tab-cover" tabindex="0">1. Cover, Spine &amp; Safe-Zone Inspector</button>
       <button class="tab-btn" data-tab="metadata" role="tab" id="tab-btn-metadata" aria-selected="false" aria-controls="tab-metadata" tabindex="-1">2. 7-Keyword Byte Linter &amp; Description Audit</button>
+      <button class="tab-btn" data-tab="epub" role="tab" id="tab-btn-epub" aria-selected="false" aria-controls="tab-epub" tabindex="-1">3. EPUB 3 / EU EAA &amp; $0.15/MB Audit</button>
     </nav>
 
     <!-- TAB 1: COVER & SPINE INSPECTOR -->
@@ -969,7 +1065,7 @@
               <span>Interior PDF Auto-Sync (v1.2)</span>
               <button type="button" class="btn hidden" id="btnClearPdf" style="padding:2px 8px;font-size:10px;line-height:1.3;">Clear PDF</button>
             </label>
-            <div class="dropzone" id="pdfDropzone" style="margin-bottom:0;padding:12px;">
+            <div class="dropzone" id="pdfDropzone" tabindex="0" role="button" aria-label="Upload interior PDF manuscript" style="margin-bottom:0;padding:12px;">
               <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" class="hidden" />
               <div class="dropzone-title" id="pdfDropzoneTitle" style="font-size:12.5px;">Drop Interior PDF for Page &amp; Font Audit</div>
               <div class="dropzone-sub" id="pdfDropzoneSub">Syncs page count, trim box &amp; embedded fonts locally</div>
@@ -980,7 +1076,7 @@
 
           <div class="panel-title" style="margin-bottom:10px;">Cover Artwork Audit</div>
 
-          <div class="dropzone" id="dropzone">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload cover wrap image">
             <input type="file" id="coverFileInput" accept="image/png,image/jpeg,image/webp" class="hidden" />
             <div class="dropzone-title" id="dropzoneTitle">Drop Cover Wrap Image (PNG / JPG / WebP)</div>
             <div class="dropzone-sub" id="dropzoneSub">Processed locally in browser memory — never leaves your device</div>
@@ -1120,6 +1216,103 @@
       </div>
     </section>
 
+    <!-- TAB 3: EPUB 3 / EU EAA & $0.15/MB DELIVERY-COST AUDIT -->
+    <section id="tab-epub" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-epub">
+      <div class="inspector-grid">
+        <aside class="panel">
+          <div class="panel-title">
+            <span>EPUB 3 &amp; EAA Inspector (v1.3.1)</span>
+            <button class="btn hidden" id="btnClearEpub" type="button" style="padding:4px 9px;font-size:11px;">Clear EPUB</button>
+          </div>
+
+          <div class="dropzone" id="epubDropzone" tabindex="0" role="button" aria-label="Upload compiled EPUB file">
+            <input type="file" id="epubFileInput" accept=".epub,application/epub+zip" class="hidden" />
+            <div class="dropzone-title" id="epubDropzoneTitle">Drop Compiled .epub File</div>
+            <div class="dropzone-sub" id="epubDropzoneSub">Parses ZIP, OPF, Nav &amp; XHTML locally via DecompressionStream — zero uploads</div>
+          </div>
+
+          <div class="btn-row" style="margin-bottom:14px;">
+            <button type="button" class="btn btn-primary" id="btnDemoEpub" style="flex:1;">Load Demo EPUB</button>
+            <button type="button" class="btn" id="btnCopyEpubReport" style="flex:1;">Copy Audit Report</button>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="epubListPrice">
+              <span>Amazon eBook List Price (USD)</span>
+              <span class="tabular" style="color:var(--dim);">70% tier: $2.99–$12.99</span>
+            </label>
+            <input type="number" id="epubListPrice" min="0.99" max="19.99" step="0.01" value="4.99" class="tabular" />
+          </div>
+
+          <div class="epub-meta-grid" id="epubMetaBox">
+            <div class="epub-meta-item" style="grid-column:span 2;">
+              <span>Book Title</span>
+              <strong id="epubMetaTitle">—</strong>
+            </div>
+            <div class="epub-meta-item">
+              <span>Author / Creator</span>
+              <strong id="epubMetaAuthor">—</strong>
+            </div>
+            <div class="epub-meta-item">
+              <span>Language</span>
+              <strong id="epubMetaLang">—</strong>
+            </div>
+            <div class="epub-meta-item">
+              <span>Spine XHTML / Images</span>
+              <strong id="epubMetaCounts" class="tabular">—</strong>
+            </div>
+            <div class="epub-meta-item">
+              <span>Parse Time</span>
+              <strong id="epubMetaMs" class="tabular">—</strong>
+            </div>
+          </div>
+        </aside>
+
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">EPUB Version</div>
+              <div class="metric-val tabular" id="epubMetricVersion">—</div>
+              <div class="metric-sub tabular" id="epubMetricVersionSub">Drop .epub or load demo</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">EU EAA Checks</div>
+              <div class="metric-val tabular" id="epubMetricEaa">—</div>
+              <div class="metric-sub tabular" id="epubMetricEaaSub">June 28, 2025 Directive</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Package Size &amp; Fee</div>
+              <div class="metric-val tabular" id="epubMetricSize">—</div>
+              <div class="metric-sub tabular" id="epubMetricFee">$0.15 / MB (70% tier)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Est. Net Royalty</div>
+              <div class="metric-val tabular" id="epubMetricRoyalty">—</div>
+              <div class="metric-sub tabular" id="epubMetricRoyaltySub">70% vs 35% tier</div>
+            </div>
+          </div>
+
+          <div class="status-list" id="epubStatusList"></div>
+          <div id="epubHelpBar" class="fix-cta hidden" role="region" aria-label="EPUB accessibility fix assistance"></div>
+
+          <div class="stage-panel">
+            <div class="stage-header">
+              <div class="panel-title" style="margin:0;">Heaviest Assets Inside EPUB (Top 8 by ZIP Size)</div>
+              <span class="tabular" id="epubTotalFilesLabel" style="font-size:11.5px;color:var(--muted);">No archive loaded</span>
+            </div>
+            <div class="epub-table-wrap" id="epubAssetTableWrap">
+              <div style="padding:24px;text-align:center;font-size:12.5px;color:var(--dim);">
+                Drop any <code>.epub</code> file on the left or click <strong>Load Demo EPUB</strong> to audit EU Accessibility Act (EAA) readiness, missing image <code>alt</code> attributes, and Amazon KDP's <code>$0.15/MB</code> delivery-cost drag.
+              </div>
+            </div>
+            <p class="disclaimer">
+              Note: Amazon KDP calculates the final <code>$0.15/MB</code> delivery charge after Kindle conversion; ZIP size gives a close local upper bound for uncompressed media bloat. This quick pre-flight catches the primary Directive EU 2019/882 (EAA) blockers—run final commercial releases through EPUBCheck and ACE by DAISY before distribution.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="faq-section" aria-label="KDP Pre-Flight Reference and FAQ">
       <h2 class="faq-title">KDP Pre-Flight Reference &amp; FAQ</h2>
       <div class="faq-grid">
@@ -1147,6 +1340,14 @@
           <summary>How do Hardcover (Case Laminate) wrap sizes differ from Paperback?</summary>
           <p>Hardcovers require <code>75–550</code> pages and use <code>0.591"</code> turn-in wrap edges, <code>0.197"</code> hinges, <code>0.236"</code> board height overhang, and <code>0.189"</code> board spine allowance instead of <code>0.125"</code> paperback bleed.</p>
         </details>
+        <details class="faq-item">
+          <summary>What does the EU European Accessibility Act (EAA) require for EPUB?</summary>
+          <p>Enforced since June 28, 2025 under Directive EU 2019/882, ebooks sold in the EU must meet EPUB Accessibility 1.1: <code>EPUB 3</code> packaging (EPUB 2 fails), semantic headings, <code>epub:type="toc"</code> navigation, descriptive image <code>alt</code> text, language attributes, and <code>Schema.org</code> accessibility metadata.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How does KDP's $0.15/MB delivery fee affect 70% eBook royalties?</summary>
+          <p>For US eBooks priced <code>$2.99–$12.99</code> on the 70% tier (expanded July 7, 2026), KDP deducts <code>$0.15/MB</code> before multiplying by <code>0.70</code>: <code>0.70 × (Price − Delivery Cost)</code>. Unoptimized images bloat file size and can even make the <code>35%</code> tier (zero delivery fee) pay more until assets are compressed.</p>
+        </details>
       </div>
     </section>
 
@@ -1155,16 +1356,16 @@
         <div>
           <strong>Publishing house or KDP agency?</strong> Deploy a custom-branded version of this browser-local pre-flight tool on your own domain with custom trim presets (<code>$600</code> flat setup).
         </div>
-        <a class="fix-cta-link" href="https://destinations.velvetjourneys.online/work-with-me/?utm_source=kdp_preflight&amp;utm_medium=whitelabel_footer" target="_blank" rel="noopener">Request White-Label Setup &rarr;</a>
+        <a class="fix-cta-link" href="https://destinations.velvetjourneys.online/work-with-me/?utm_source=kdp_preflight&amp;utm_medium=whitelabel_footer" target="_blank" rel="noopener noreferrer">Request White-Label Setup &rarr;</a>
       </div>
       <div>
         Built by <strong style="color:var(--text);">Velvet Studio</strong> · Client-side only · Zero telemetry · MIT License
       </div>
       <div class="footer-links">
-        <a href="https://destinations.velvetjourneys.online/work-with-me/?utm_source=kdp_preflight&amp;utm_medium=footer" target="_blank" rel="noopener">Studio Showcase &amp; Services ($150–$900)</a>
-        <a href="https://destinations.velvetjourneys.online/assets/docs/Velvet-Studio-Dossier-2026.pdf" target="_blank" rel="noopener">Studio Dossier (PDF)</a>
-        <a href="https://destinations.velvetjourneys.online/#books" target="_blank" rel="noopener">Live KDP Portfolio</a>
-        <a href="https://github.com/VelvetJourneys/kdp-preflight-inspector" target="_blank" rel="noopener">GitHub Source (MIT)</a>
+        <a href="https://destinations.velvetjourneys.online/work-with-me/?utm_source=kdp_preflight&amp;utm_medium=footer" target="_blank" rel="noopener noreferrer">Studio Showcase &amp; Services ($150–$900)</a>
+        <a href="https://destinations.velvetjourneys.online/assets/docs/Velvet-Studio-Dossier-2026.pdf" target="_blank" rel="noopener noreferrer">Studio Dossier (PDF)</a>
+        <a href="https://destinations.velvetjourneys.online/#books" target="_blank" rel="noopener noreferrer">Live KDP Portfolio</a>
+        <a href="https://github.com/VelvetJourneys/kdp-preflight-inspector" target="_blank" rel="noopener noreferrer">GitHub Source (MIT)</a>
       </div>
     </footer>
   </div>
@@ -1433,7 +1634,17 @@
         reader.readAsDataURL(file);
       }
 
+      function bindDropzoneKeys(el, inputEl) {
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            inputEl.click();
+          }
+        });
+      }
+
       dropzone.addEventListener("click", () => fileInput.click());
+      bindDropzoneKeys(dropzone, fileInput);
       fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
       dropzone.addEventListener("dragover", (e) => {
         e.preventDefault();
@@ -1448,7 +1659,7 @@
 
       // Browser-Local Interior PDF Parser (v1.2: byte-level scan, indirect refs, /Rotate, /Encrypt, font stream validation)
       function escHtml(str) {
-        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       }
 
       function pdfNameDecode(name) {
@@ -1836,6 +2047,8 @@
         });
       }
 
+      let pdfParseSeq = 0;
+
       function handlePdfFile(file) {
         if (!file) return Promise.resolve();
         const looksPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
@@ -1844,11 +2057,13 @@
           pdfDropzoneSub.textContent = "Please drop an interior manuscript .pdf";
           return Promise.resolve();
         }
+        const seq = ++pdfParseSeq;
         pdfDropzoneTitle.textContent = `Parsing ${file.name}...`;
         pdfDropzoneSub.textContent = "Scanning page tree, TrimBox/MediaBox & font streams in browser memory";
         return file.arrayBuffer()
           .then((buf) => parseInteriorPdf(buf))
           .then((result) => {
+            if (seq !== pdfParseSeq) return;
             const previousPages = state.pages;
             state.interiorPdf = {
               fileName: file.name,
@@ -1877,6 +2092,7 @@
             renderCoverInspector();
           })
           .catch((err) => {
+            if (seq !== pdfParseSeq) return;
             state.interiorPdf = {
               fileName: file.name,
               error: err && err.message ? err.message : "Unable to parse PDF"
@@ -1889,6 +2105,7 @@
       }
 
       function clearInteriorPdf() {
+        pdfParseSeq++;
         state.interiorPdf = null;
         pdfFileInput.value = "";
         btnClearPdf.classList.add("hidden");
@@ -1898,6 +2115,7 @@
       }
 
       pdfDropzone.addEventListener("click", () => pdfFileInput.click());
+      bindDropzoneKeys(pdfDropzone, pdfFileInput);
       pdfFileInput.addEventListener("change", (e) => handlePdfFile(e.target.files[0]));
       btnClearPdf.addEventListener("click", clearInteriorPdf);
       pdfDropzone.addEventListener("dragover", (e) => {
@@ -2140,8 +2358,8 @@
             items.push({
               type: "warn",
               tag: "WARN",
-              title: `Interior PDF Read Issue (${escHtml(pdf.fileName)})`,
-              desc: escHtml(pdf.error)
+              title: `Interior PDF Read Issue (${pdf.fileName})`,
+              desc: pdf.error
             });
           } else {
             const drifted = pdf.previousPages !== pdf.pages;
@@ -2150,7 +2368,7 @@
               type: "pass",
               tag: "SYNC",
               title: `Interior PDF Synced (${pdf.pages}p → ${g.spine.toFixed(3)}" Spine)`,
-              desc: `Read locally from ${escHtml(pdf.fileName)}.${driftNote}`
+              desc: `Read locally from ${pdf.fileName}.${driftNote}`
             });
 
             if (pdf.trimWIn !== null && pdf.trimHIn !== null) {
@@ -2191,7 +2409,7 @@
             }
 
             if (pdf.unembeddedFonts.length > 0) {
-              const fontList = pdf.unembeddedFonts.slice(0, 6).map(escHtml).join(", ") + (pdf.unembeddedFonts.length > 6 ? "…" : "");
+              const fontList = pdf.unembeddedFonts.slice(0, 6).join(", ") + (pdf.unembeddedFonts.length > 6 ? "…" : "");
               items.push({
                 type: "fail",
                 tag: "FAIL",
@@ -2237,8 +2455,8 @@
           <div class="badge-card">
             <span class="badge-tag tag-${it.type}">${it.tag}</span>
             <div>
-              <div class="badge-title">${it.title}</div>
-              <div class="badge-desc">${it.desc}</div>
+              <div class="badge-title">${escHtml(it.title)}</div>
+              <div class="badge-desc">${escHtml(it.desc)}</div>
             </div>
           </div>
         `).join("");
@@ -2279,7 +2497,9 @@
         sub.className = "fix-cta-sub";
         sub.textContent = campaign === "metadata_audit"
           ? "Need KDP keyword restructuring, A+ visual modules ($250), or 48h print-ready formatting ($150)?"
-          : "Want KDP-compliant print files, embedded fonts, and a 300 DPI cover wrap delivered in 48h? Flat-rate fix ($150).";
+          : campaign === "epub_audit"
+            ? "Need EPUB 3 (EU EAA accessible) conversion, alt-text/metadata fixes, or image compression under KDP's $0.15/MB fee? 48h flat-rate fix ($150)."
+            : "Want KDP-compliant print files, embedded fonts, and a 300 DPI cover wrap delivered in 48h? Flat-rate fix ($150).";
         textWrap.appendChild(sub);
 
         main.appendChild(textWrap);
@@ -2292,17 +2512,19 @@
         btn.className = "btn-gold-sm";
         btn.href = "https://contra.com/abduraman_umerov/services?r=abduraman_umerov";
         btn.target = "_blank";
-        btn.rel = "noopener";
+        btn.rel = "noopener noreferrer";
         btn.textContent = campaign === "metadata_audit"
           ? "Book 48h Pilot ($150–$250) →"
-          : "Fix Print Files ($150 · 48h) →";
+          : campaign === "epub_audit"
+            ? "Fix EPUB & EAA ($150 · 48h) →"
+            : "Fix Print Files ($150 · 48h) →";
         actions.appendChild(btn);
 
         const pdfLink = document.createElement("a");
         pdfLink.className = "fix-cta-link";
         pdfLink.href = "https://destinations.velvetjourneys.online/assets/docs/Velvet-Studio-Dossier-2026.pdf";
         pdfLink.target = "_blank";
-        pdfLink.rel = "noopener";
+        pdfLink.rel = "noopener noreferrer";
         pdfLink.textContent = "3-Page Dossier (PDF)";
         actions.appendChild(pdfLink);
 
@@ -2736,8 +2958,8 @@
           <div class="badge-card">
             <span class="badge-tag tag-${it.type}">${it.tag}</span>
             <div>
-              <div class="badge-title">${it.title}</div>
-              <div class="badge-desc">${it.desc}</div>
+              <div class="badge-title">${escHtml(it.title)}</div>
+              <div class="badge-desc">${escHtml(it.desc)}</div>
             </div>
           </div>
         `).join("");
@@ -2796,11 +3018,1013 @@
         evaluateMetadata();
       });
 
+      // --- TAB 3: EPUB 3 / EU EAA & $0.15/MB DELIVERY-COST AUDITOR ---
+      const epubDropzone = document.getElementById("epubDropzone");
+      const epubFileInput = document.getElementById("epubFileInput");
+      const epubDropzoneTitle = document.getElementById("epubDropzoneTitle");
+      const epubDropzoneSub = document.getElementById("epubDropzoneSub");
+      const btnClearEpub = document.getElementById("btnClearEpub");
+      const btnDemoEpub = document.getElementById("btnDemoEpub");
+      const btnCopyEpubReport = document.getElementById("btnCopyEpubReport");
+      const epubListPriceInput = document.getElementById("epubListPrice");
+      let epubAuditState = null;
+      let epubParseSeq = 0;
+
+      const CRC32_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let j = 0; j < 8; j++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32Bytes(u8) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < u8.length; i++) {
+          crc = CRC32_TABLE[(crc ^ u8[i]) & 0xff] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function buildDemoEpubBytes() {
+        const enc = new TextEncoder();
+        const files = [];
+        function addText(name, text) {
+          files.push({ name, data: enc.encode(text) });
+        }
+        addText("mimetype", "application/epub+zip");
+        addText("META-INF/container.xml",
+          '<?xml version="1.0" encoding="UTF-8"?>\n' +
+          '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">\n' +
+          '  <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>\n' +
+          '</container>\n'
+        );
+        addText("OEBPS/content.opf",
+          '<?xml version="1.0" encoding="utf-8"?>\n' +
+          '<package xmlns="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="BookId">\n' +
+          '  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n' +
+          '    <dc:identifier id="BookId">urn:uuid:00000000-0000-4000-8000-demo000001</dc:identifier>\n' +
+          '    <dc:title>Legacy EPUB 2 Demo (EAA &amp; Delivery Fee Bloat)</dc:title>\n' +
+          '    <dc:creator>Sample Publisher</dc:creator>\n' +
+          '    <dc:language>en</dc:language>\n' +
+          '  </metadata>\n' +
+          '  <manifest>\n' +
+          '    <item id="ch01" href="ch01.xhtml" media-type="application/xhtml+xml"/>\n' +
+          '    <item id="img-hero" href="images/hero-photo-uncompressed.jpg" media-type="image/jpeg"/>\n' +
+          '    <item id="img-map" href="images/route-map.png" media-type="image/png"/>\n' +
+          '  </manifest>\n' +
+          '  <spine>\n' +
+          '    <itemref idref="ch01"/>\n' +
+          '  </spine>\n' +
+          '</package>\n'
+        );
+        addText("OEBPS/ch01.xhtml",
+          '<?xml version="1.0" encoding="utf-8"?>\n' +
+          '<html xmlns="http://www.w3.org/1999/xhtml">\n' +
+          '<head><title>Chapter 1</title></head>\n' +
+          '<body>\n' +
+          '  <h1>Chapter 1: Morning Arrival</h1>\n' +
+          '  <h3>Skipped H2 Heading Example</h3>\n' +
+          '  <p>This demo EPUB intentionally uses legacy EPUB 2.0 packaging, lacks EU EAA accessibility metadata, omits image alt attributes, and embeds an unoptimized 4.0 MB hero image.</p>\n' +
+          '  <img src="images/hero-photo-uncompressed.jpg"/>\n' +
+          '  <img src="images/route-map.png"/>\n' +
+          '</body>\n' +
+          '</html>\n'
+        );
+
+        const hero = new Uint8Array(4 * 1024 * 1024);
+        hero[0] = 0xff; hero[1] = 0xd8; hero[hero.length - 2] = 0xff; hero[hero.length - 1] = 0xd9;
+        files.push({ name: "OEBPS/images/hero-photo-uncompressed.jpg", data: hero });
+
+        const mapPng = new Uint8Array(180 * 1024);
+        mapPng[0] = 0x89; mapPng[1] = 0x50; mapPng[2] = 0x4e; mapPng[3] = 0x47;
+        files.push({ name: "OEBPS/images/route-map.png", data: mapPng });
+
+        const localParts = [];
+        const cdParts = [];
+        let offset = 0;
+
+        files.forEach((f) => {
+          const nameBytes = enc.encode(f.name);
+          const crc = crc32Bytes(f.data);
+          const lfh = new Uint8Array(30 + nameBytes.length);
+          const ldv = new DataView(lfh.buffer);
+          ldv.setUint32(0, 0x04034b50, true);
+          ldv.setUint16(4, 20, true);
+          ldv.setUint16(6, 0x0800, true);
+          ldv.setUint16(8, 0, true);
+          ldv.setUint32(14, crc, true);
+          ldv.setUint32(18, f.data.length, true);
+          ldv.setUint32(22, f.data.length, true);
+          ldv.setUint16(26, nameBytes.length, true);
+          lfh.set(nameBytes, 30);
+
+          const cdfh = new Uint8Array(46 + nameBytes.length);
+          const cdv = new DataView(cdfh.buffer);
+          cdv.setUint32(0, 0x02014b50, true);
+          cdv.setUint16(4, 20, true);
+          cdv.setUint16(6, 20, true);
+          cdv.setUint16(8, 0x0800, true);
+          cdv.setUint16(10, 0, true);
+          cdv.setUint32(16, crc, true);
+          cdv.setUint32(20, f.data.length, true);
+          cdv.setUint32(24, f.data.length, true);
+          cdv.setUint16(28, nameBytes.length, true);
+          cdv.setUint32(42, offset, true);
+          cdfh.set(nameBytes, 46);
+
+          localParts.push(lfh, f.data);
+          cdParts.push(cdfh);
+          offset += lfh.length + f.data.length;
+        });
+
+        let cdSize = 0;
+        cdParts.forEach((c) => { cdSize += c.length; });
+        const eocd = new Uint8Array(22);
+        const edv = new DataView(eocd.buffer);
+        edv.setUint32(0, 0x06054b50, true);
+        edv.setUint16(8, files.length, true);
+        edv.setUint16(10, files.length, true);
+        edv.setUint32(12, cdSize, true);
+        edv.setUint32(16, offset, true);
+
+        const out = new Uint8Array(offset + cdSize + 22);
+        let cursor = 0;
+        localParts.forEach((p) => { out.set(p, cursor); cursor += p.length; });
+        cdParts.forEach((c) => { out.set(c, cursor); cursor += c.length; });
+        out.set(eocd, cursor);
+        return out;
+      }
+
+      const MAX_ZIP_ENTRIES = 10000;
+      const MAX_SPINE_DOCS = 500;
+      const MAX_UNCOMPRESSED_ENTRY = 16 * 1024 * 1024;
+      const MAX_DECLARED_ARCHIVE_ENTRY = 256 * 1024 * 1024;
+
+      async function inflateRawBytes(u8, maxBytes = MAX_UNCOMPRESSED_ENTRY) {
+        if (typeof DecompressionStream === "undefined") return { data: null, overflow: false };
+        try {
+          const ds = new DecompressionStream("deflate-raw");
+          const stream = new Blob([u8]).stream().pipeThrough(ds);
+          const reader = stream.getReader();
+          const chunks = [];
+          let total = 0;
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (value) {
+              total += value.byteLength;
+              if (total > maxBytes) {
+                try { await reader.cancel(); } catch (_) {}
+                return { data: null, overflow: true };
+              }
+              chunks.push(value);
+            }
+          }
+          const out = new Uint8Array(total);
+          let pos = 0;
+          for (let i = 0; i < chunks.length; i++) {
+            out.set(chunks[i], pos);
+            pos += chunks[i].byteLength;
+          }
+          return { data: out, overflow: false };
+        } catch (_) {
+          return { data: null, overflow: false };
+        }
+      }
+
+      function parseZipCentralDirectory(u8) {
+        if (!u8 || u8.length < 22) return { error: "File is too small to be a valid ZIP/EPUB archive." };
+        const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+        const minPos = Math.max(0, u8.length - 65557);
+        let eocdPos = -1;
+        for (let i = u8.length - 22; i >= minPos; i--) {
+          if (dv.getUint32(i, true) === 0x06054b50) {
+            const commentLen = dv.getUint16(i + 20, true);
+            if (i + 22 + commentLen === u8.length) {
+              eocdPos = i;
+              break;
+            }
+            if (eocdPos === -1) eocdPos = i;
+          }
+        }
+        if (eocdPos === -1) return { error: "ZIP End-of-Central-Directory header not found (corrupt or non-EPUB file)." };
+
+        const diskNum = dv.getUint16(eocdPos + 4, true);
+        const cdDisk = dv.getUint16(eocdPos + 6, true);
+        const totalEntries = dv.getUint16(eocdPos + 10, true);
+        const cdSize = dv.getUint32(eocdPos + 12, true);
+        const cdOffset = dv.getUint32(eocdPos + 16, true);
+        const hasZip64Locator = eocdPos >= 20 && dv.getUint32(eocdPos - 20, true) === 0x07064b50;
+        if (diskNum > 0 || cdDisk > 0 || hasZip64Locator || totalEntries === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) {
+          return { error: "Multi-disk or ZIP64 archive (>4 GB or >65k entries) is not supported in browser parser." };
+        }
+        if (cdOffset + cdSize > u8.length) {
+          return { error: "ZIP Central Directory extends past end of file." };
+        }
+
+        const dec = new TextDecoder("utf-8", { fatal: false });
+        const entries = [];
+        const entryLimit = Math.min(totalEntries, MAX_ZIP_ENTRIES);
+        const truncatedEntries = totalEntries > MAX_ZIP_ENTRIES;
+        let pos = cdOffset;
+        for (let idx = 0; idx < entryLimit && pos + 46 <= u8.length; idx++) {
+          if (dv.getUint32(pos, true) !== 0x02014b50) break;
+          const flags = dv.getUint16(pos + 8, true);
+          const method = dv.getUint16(pos + 10, true);
+          const compSize = dv.getUint32(pos + 20, true);
+          const uncompSize = dv.getUint32(pos + 24, true);
+          const nameLen = dv.getUint16(pos + 28, true);
+          const extraLen = dv.getUint16(pos + 30, true);
+          const commentLen = dv.getUint16(pos + 32, true);
+          const localOffset = dv.getUint32(pos + 42, true);
+          const nameBytes = u8.subarray(pos + 46, pos + 46 + nameLen);
+          const name = dec.decode(nameBytes).replace(/\\/g, "/");
+          entries.push({
+            index: idx,
+            name,
+            flags,
+            method,
+            compSize,
+            uncompSize,
+            localOffset,
+            isEncrypted: (flags & 1) !== 0
+          });
+          pos += 46 + nameLen + extraLen + commentLen;
+        }
+        return { entries, truncatedEntries, totalEntriesDeclared: totalEntries };
+      }
+
+      async function readZipEntry(u8, entry, maxBytes = MAX_UNCOMPRESSED_ENTRY) {
+        if (!entry || entry.isEncrypted) return { data: null, overflow: false };
+        if (entry.uncompSize > maxBytes || entry.compSize > maxBytes) return { data: null, overflow: true };
+        if (entry.localOffset + 30 > u8.length) return { data: null, overflow: false };
+        const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+        if (dv.getUint32(entry.localOffset, true) !== 0x04034b50) return { data: null, overflow: false };
+        const localNameLen = dv.getUint16(entry.localOffset + 26, true);
+        const localExtraLen = dv.getUint16(entry.localOffset + 28, true);
+        const dataStart = entry.localOffset + 30 + localNameLen + localExtraLen;
+        const dataEnd = dataStart + entry.compSize;
+        if (dataEnd > u8.length) return { data: null, overflow: false };
+        const raw = u8.subarray(dataStart, dataEnd);
+        if (entry.method === 0) return { data: raw, overflow: false, localExtraLen };
+        if (entry.method === 8) {
+          const inf = await inflateRawBytes(raw, maxBytes);
+          return { data: inf.data, overflow: inf.overflow, localExtraLen };
+        }
+        return { data: null, overflow: false };
+      }
+
+      function resolveArchivePath(baseDir, href) {
+        const clean = String(href || "").split("#")[0].split("?")[0];
+        let decoded = clean;
+        try { decoded = decodeURIComponent(clean); } catch (_) {}
+        const combined = (baseDir ? baseDir + "/" : "") + decoded;
+        const out = [];
+        combined.split("/").forEach((seg) => {
+          if (!seg || seg === ".") return;
+          if (seg === "..") { if (out.length) out.pop(); }
+          else out.push(seg);
+        });
+        return out.join("/");
+      }
+
+      function formatBytesHuman(bytes) {
+        if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        if (bytes >= 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${bytes} B`;
+      }
+
+      function getChildrenByLocalName(root, local) {
+        if (!root) return [];
+        const all = root.getElementsByTagName("*");
+        const out = [];
+        for (let i = 0; i < all.length; i++) {
+          if ((all[i].localName || all[i].tagName.split(":").pop()).toLowerCase() === local) {
+            out.push(all[i]);
+          }
+        }
+        return out;
+      }
+
+      async function auditEpubBytes(u8, fileName) {
+        const t0 = performance.now();
+        const totalBytes = u8.length;
+        const zip = parseZipCentralDirectory(u8);
+        if (zip.error) {
+          return { fileName, totalBytes, parseMs: Math.round(performance.now() - t0), error: zip.error };
+        }
+
+        const entries = zip.entries;
+        let zipBombBlocked = entries.filter((e) => e.uncompSize > MAX_DECLARED_ARCHIVE_ENTRY).length;
+        const entryMap = new Map();
+        const entryMapLower = new Map();
+        entries.forEach((e) => {
+          entryMap.set(e.name, e);
+          entryMapLower.set(e.name.toLowerCase(), e);
+        });
+        function findEntry(path) {
+          return entryMap.get(path) || entryMapLower.get(String(path || "").toLowerCase()) || null;
+        }
+
+        const utf8 = new TextDecoder("utf-8", { fatal: false });
+        const mimeEntry = entries[0];
+        let mimetypeOk = false;
+        if (mimeEntry && mimeEntry.name === "mimetype" && mimeEntry.method === 0) {
+          const mb = await readZipEntry(u8, mimeEntry, 1024);
+          if (mb.overflow) zipBombBlocked++;
+          if (mb.data && mb.localExtraLen === 0 && utf8.decode(mb.data) === "application/epub+zip") {
+            mimetypeOk = true;
+          }
+        }
+
+        // Container -> OPF path
+        let opfPath = null;
+        const containerEntry = findEntry("META-INF/container.xml");
+        if (containerEntry) {
+          const cb = await readZipEntry(u8, containerEntry);
+          if (cb.overflow) zipBombBlocked++;
+          if (cb.data) {
+            const cDoc = new DOMParser().parseFromString(utf8.decode(cb.data), "application/xml");
+            const rfs = getChildrenByLocalName(cDoc, "rootfile");
+            if (rfs.length) opfPath = rfs[0].getAttribute("full-path");
+          }
+        }
+        if (!opfPath) {
+          const fallbackOpf = entries.find((e) => /\.opf$/i.test(e.name));
+          if (fallbackOpf) opfPath = fallbackOpf.name;
+        }
+
+        // Encryption / DRM check (per EncryptedData element: distinguish font obfuscation from DRM)
+        let drmEncrypted = entries.some((e) => e.isEncrypted);
+        let obfuscatedFonts = 0;
+        const FONT_OBF_ALGS = new Set([
+          "http://www.idpf.org/2008/embedding",
+          "http://ns.adobe.com/pdf/enc#rc"
+        ]);
+        const encEntry = findEntry("META-INF/encryption.xml");
+        if (encEntry) {
+          const eb = await readZipEntry(u8, encEntry);
+          if (eb.overflow) zipBombBlocked++;
+          if (eb.data) {
+            const eDoc = new DOMParser().parseFromString(utf8.decode(eb.data), "application/xml");
+            if (eDoc.querySelector("parsererror")) {
+              drmEncrypted = true;
+            } else {
+              const encDataNodes = getChildrenByLocalName(eDoc, "encrypteddata");
+              encDataNodes.forEach((node) => {
+                const meth = getChildrenByLocalName(node, "encryptionmethod")[0];
+                const alg = meth ? (meth.getAttribute("Algorithm") || meth.getAttribute("algorithm") || "").trim().toLowerCase() : "";
+                if (FONT_OBF_ALGS.has(alg)) obfuscatedFonts++;
+                else drmEncrypted = true;
+              });
+            }
+          }
+        }
+
+        const opfEntry = opfPath ? findEntry(opfPath) : null;
+        if (!opfEntry) {
+          return {
+            fileName,
+            totalBytes,
+            parseMs: Math.round(performance.now() - t0),
+            error: zipBombBlocked > 0
+              ? "Blocked oversized compressed entry (potential zip bomb) while locating OPF."
+              : "OPF package file (META-INF/container.xml -> rootfile) not found inside archive."
+          };
+        }
+
+        const opfRead = await readZipEntry(u8, opfEntry);
+        if (opfRead.overflow) {
+          return {
+            fileName,
+            totalBytes,
+            parseMs: Math.round(performance.now() - t0),
+            error: "Blocked oversized .opf package entry (>16 MiB decompressed limit)."
+          };
+        }
+        const opfBytes = opfRead.data;
+        if (!opfBytes) {
+          return {
+            fileName,
+            totalBytes,
+            parseMs: Math.round(performance.now() - t0),
+            error: "Could not decompress package .opf inside ZIP."
+          };
+        }
+
+        const opfDoc = new DOMParser().parseFromString(utf8.decode(opfBytes), "application/xml");
+        const pkgEl = getChildrenByLocalName(opfDoc, "package")[0] || opfDoc.documentElement;
+        const epubVersion = pkgEl ? (pkgEl.getAttribute("version") || "unknown").trim() : "unknown";
+        const majorVer = parseFloat(epubVersion) || 0;
+
+        const titles = getChildrenByLocalName(opfDoc, "title");
+        const creators = getChildrenByLocalName(opfDoc, "creator");
+        const langs = getChildrenByLocalName(opfDoc, "language");
+        const title = titles.length ? titles[0].textContent.trim() : "Untitled EPUB";
+        const author = creators.length ? creators[0].textContent.trim() : "—";
+        const lang = langs.length ? langs[0].textContent.trim() : "";
+
+        // EAA Schema.org + dcterms:conformsTo metadata & layout
+        const eaaMeta = {
+          accessMode: false,
+          accessModeSufficient: false,
+          accessibilityFeature: false,
+          accessibilityHazard: false
+        };
+        const eaaRecommended = {
+          accessibilitySummary: false,
+          conformsTo: false
+        };
+        let isFixedLayout = false;
+        getChildrenByLocalName(opfDoc, "meta").forEach((m) => {
+          const prop = (m.getAttribute("property") || m.getAttribute("name") || "").trim().toLowerCase();
+          const val = (m.getAttribute("content") || m.textContent || "").trim().toLowerCase();
+          if (prop === "schema:accessmode" && val) eaaMeta.accessMode = true;
+          if (prop === "schema:accessmodesufficient" && val) eaaMeta.accessModeSufficient = true;
+          if (prop === "schema:accessibilityfeature" && val) eaaMeta.accessibilityFeature = true;
+          if (prop === "schema:accessibilityhazard" && val) eaaMeta.accessibilityHazard = true;
+          if (prop === "schema:accessibilitysummary" && val) eaaRecommended.accessibilitySummary = true;
+          if (prop === "dcterms:conformsto" && val) eaaRecommended.conformsTo = true;
+          if (prop === "rendition:layout" && val === "pre-paginated") isFixedLayout = true;
+        });
+        getChildrenByLocalName(opfDoc, "link").forEach((lk) => {
+          const rel = (lk.getAttribute("rel") || "").trim().toLowerCase();
+          if (rel.split(/\s+/).includes("dcterms:conformsto")) eaaRecommended.conformsTo = true;
+        });
+
+        const opfDir = opfEntry.name.includes("/") ? opfEntry.name.slice(0, opfEntry.name.lastIndexOf("/")) : "";
+        const manifestById = new Map();
+        let navItem = null;
+        let imageAssetCount = 0;
+
+        getChildrenByLocalName(opfDoc, "item").forEach((it) => {
+          const id = it.getAttribute("id") || "";
+          const href = it.getAttribute("href") || "";
+          const mediaType = (it.getAttribute("media-type") || "").toLowerCase();
+          const props = (it.getAttribute("properties") || "").split(/\s+/).filter(Boolean);
+          const resolved = resolveArchivePath(opfDir, href);
+          const rec = { id, href, mediaType, props, resolved };
+          if (id) manifestById.set(id, rec);
+          if (props.includes("nav")) navItem = rec;
+          if (mediaType.startsWith("image/")) imageAssetCount++;
+        });
+
+        // EPUB 3 Nav Document audit
+        let hasValidNavToc = false;
+        let navTocLinks = 0;
+        if (navItem) {
+          const navEntry = findEntry(navItem.resolved);
+          if (navEntry) {
+            const nr = await readZipEntry(u8, navEntry);
+            if (nr.overflow) zipBombBlocked++;
+            if (nr.data) {
+              const navDoc = new DOMParser().parseFromString(utf8.decode(nr.data), "application/xhtml+xml");
+              const navEls = getChildrenByLocalName(navDoc, "nav");
+              navEls.forEach((nv) => {
+                const epType = (
+                  nv.getAttribute("epub:type") ||
+                  nv.getAttributeNS("http://www.idpf.org/2007/ops", "type") ||
+                  ""
+                ).toLowerCase();
+                const role = (nv.getAttribute("role") || "").toLowerCase();
+                if (epType.split(/\s+/).includes("toc") || role === "doc-toc") {
+                  hasValidNavToc = true;
+                  navTocLinks = nv.querySelectorAll("a[href]").length;
+                }
+              });
+            }
+          }
+        }
+
+        // Spine XHTML scan (capped at MAX_SPINE_DOCS)
+        const spineRefs = getChildrenByLocalName(opfDoc, "itemref");
+        const truncatedSpine = spineRefs.length > MAX_SPINE_DOCS;
+        const spineScanLimit = Math.min(spineRefs.length, MAX_SPINE_DOCS);
+        let spineParsedCount = 0;
+        let xhtmlErrors = 0;
+        let missingLangDocs = 0;
+        let totalImgs = 0;
+        let missingAltCount = 0;
+        let emptyAltCount = 0;
+        let descriptiveAltCount = 0;
+        let unlabelledSvgCount = 0;
+        let headingSkipCount = 0;
+        const missingAltFiles = [];
+        const headingSkipExamples = [];
+
+        for (let sIdx = 0; sIdx < spineScanLimit; sIdx++) {
+          const itemrefProps = (spineRefs[sIdx].getAttribute("properties") || "").split(/\s+/);
+          if (itemrefProps.includes("rendition:layout-pre-paginated")) isFixedLayout = true;
+          const idref = spineRefs[sIdx].getAttribute("idref");
+          const item = manifestById.get(idref);
+          if (!item || !/xhtml|html/.test(item.mediaType)) continue;
+          const docEntry = findEntry(item.resolved);
+          if (!docEntry) continue;
+          const readRes = await readZipEntry(u8, docEntry);
+          if (readRes.overflow) { zipBombBlocked++; continue; }
+          if (!readRes.data) continue;
+
+          spineParsedCount++;
+          const text = utf8.decode(readRes.data);
+          let doc = new DOMParser().parseFromString(text, "application/xhtml+xml");
+          if (doc.querySelector("parsererror")) {
+            xhtmlErrors++;
+            doc = new DOMParser().parseFromString(text, "text/html");
+          }
+
+          const root = doc.documentElement;
+          const docLang = root
+            ? (root.getAttribute("lang") ||
+               root.getAttribute("xml:lang") ||
+               root.getAttributeNS("http://www.w3.org/XML/1998/namespace", "lang") ||
+               "").trim()
+            : "";
+          if (!docLang) missingLangDocs++;
+
+          const imgs = doc.querySelectorAll("img");
+          imgs.forEach((im) => {
+            const role = (im.getAttribute("role") || "").trim().toLowerCase();
+            if (im.getAttribute("aria-hidden") === "true" || role === "presentation" || role === "none") return;
+            totalImgs++;
+            const altAttr = im.getAttribute("alt");
+            if (altAttr === null) {
+              missingAltCount++;
+              if (missingAltFiles.length < 4 && !missingAltFiles.includes(item.href)) {
+                missingAltFiles.push(item.href);
+              }
+            } else if (altAttr.trim() === "") {
+              emptyAltCount++;
+            } else {
+              descriptiveAltCount++;
+            }
+          });
+
+          const svgs = doc.querySelectorAll("svg");
+          svgs.forEach((sv) => {
+            const role = (sv.getAttribute("role") || "").trim().toLowerCase();
+            if (sv.getAttribute("aria-hidden") === "true" || role === "presentation" || role === "none") return;
+            const hasLabel = Boolean(
+              sv.getAttribute("aria-label") ||
+              sv.getAttribute("aria-labelledby") ||
+              sv.querySelector("title")
+            );
+            if (!hasLabel) unlabelledSvgCount++;
+          });
+
+          const headings = doc.querySelectorAll("h1, h2, h3, h4, h5, h6");
+          let prevLvl = 0;
+          headings.forEach((h) => {
+            const lvl = parseInt(h.tagName.slice(1), 10);
+            if (prevLvl > 0 && lvl > prevLvl + 1) {
+              headingSkipCount++;
+              if (headingSkipExamples.length < 3) {
+                headingSkipExamples.push(`h${prevLvl}→h${lvl} in ${item.href}`);
+              }
+            }
+            prevLvl = lvl;
+          });
+        }
+
+        const nonDirEntries = entries.filter((e) => !e.name.endsWith("/") && e.compSize > 0);
+        const topAssets = nonDirEntries
+          .slice()
+          .sort((a, b) => b.compSize - a.compSize)
+          .slice(0, 8);
+
+        return {
+          fileName,
+          totalBytes,
+          totalEntries: zip.totalEntriesDeclared || entries.length,
+          truncatedEntries: Boolean(zip.truncatedEntries),
+          truncatedSpine,
+          zipBombBlocked,
+          parseMs: Math.round(performance.now() - t0),
+          mimetypeOk,
+          drmEncrypted,
+          obfuscatedFonts,
+          epubVersion,
+          majorVer,
+          isFixedLayout,
+          title,
+          author,
+          lang,
+          eaaMeta,
+          eaaRecommended,
+          navItemPresent: Boolean(navItem),
+          hasValidNavToc,
+          navTocLinks,
+          spineParsedCount,
+          imageAssetCount,
+          xhtmlErrors,
+          missingLangDocs,
+          totalImgs,
+          missingAltCount,
+          emptyAltCount,
+          descriptiveAltCount,
+          unlabelledSvgCount,
+          headingSkipCount,
+          missingAltFiles,
+          headingSkipExamples,
+          topAssets
+        };
+      }
+
+      function computeEpubRoyalty(totalBytes, price) {
+        const mb = totalBytes / (1024 * 1024);
+        const deliveryFee = mb * 0.15;
+        const raw = String(price ?? "").trim();
+        const parsed = raw === "" ? NaN : Number(raw);
+        const p = Number.isFinite(parsed) && parsed > 0 ? Math.max(0.99, Math.min(19.99, parsed)) : 4.99;
+        const eligible70 = p >= 2.99 && p <= 12.99;
+        const royalty70 = eligible70 ? Math.max(0, 0.70 * (p - deliveryFee)) : null;
+        const royalty35 = 0.35 * p;
+        return { mb, deliveryFee, price: p, eligible70, royalty70, royalty35 };
+      }
+
+      function renderEpubAudit() {
+        const res = epubAuditState;
+        const statusEl = document.getElementById("epubStatusList");
+        const helpEl = document.getElementById("epubHelpBar");
+        const tableWrap = document.getElementById("epubAssetTableWrap");
+        const totalLabel = document.getElementById("epubTotalFilesLabel");
+
+        if (!res) {
+          document.getElementById("epubMetaTitle").textContent = "—";
+          document.getElementById("epubMetaAuthor").textContent = "—";
+          document.getElementById("epubMetaLang").textContent = "—";
+          document.getElementById("epubMetaCounts").textContent = "—";
+          document.getElementById("epubMetaMs").textContent = "—";
+          document.getElementById("epubMetricVersion").textContent = "—";
+          document.getElementById("epubMetricVersionSub").textContent = "Drop .epub or load demo";
+          document.getElementById("epubMetricEaa").textContent = "—";
+          document.getElementById("epubMetricEaaSub").textContent = "June 28, 2025 Directive";
+          document.getElementById("epubMetricSize").textContent = "—";
+          document.getElementById("epubMetricFee").textContent = "$0.15 / MB (70% tier)";
+          document.getElementById("epubMetricRoyalty").textContent = "—";
+          document.getElementById("epubMetricRoyaltySub").textContent = "70% vs 35% tier";
+          totalLabel.textContent = "No archive loaded";
+          statusEl.innerHTML = "";
+          renderContextualCta(helpEl, [], "epub_audit");
+          tableWrap.innerHTML = '<div style="padding:24px;text-align:center;font-size:12.5px;color:var(--dim);">Drop any <code>.epub</code> file on the left or click <strong>Load Demo EPUB</strong> to audit EU Accessibility Act (EAA) readiness, missing image <code>alt</code> attributes, and Amazon KDP\'s <code>$0.15/MB</code> delivery-cost drag.</div>';
+          return;
+        }
+
+        if (res.error) {
+          statusEl.innerHTML = `
+            <div class="badge-card">
+              <span class="badge-tag tag-fail">FAIL</span>
+              <div>
+                <div class="badge-title">Could Not Inspect EPUB Package</div>
+                <div class="badge-desc">${escHtml(res.error)}</div>
+              </div>
+            </div>
+          `;
+          renderContextualCta(helpEl, [{ type: "fail", title: "Invalid or Encrypted EPUB Archive" }], "epub_audit");
+          return;
+        }
+
+        const econ = computeEpubRoyalty(res.totalBytes, epubListPriceInput.value);
+
+        document.getElementById("epubMetaTitle").textContent = res.title;
+        document.getElementById("epubMetaAuthor").textContent = res.author;
+        document.getElementById("epubMetaLang").textContent = res.lang || "Missing dc:language";
+        document.getElementById("epubMetaCounts").textContent = `${res.spineParsedCount} XHTML · ${res.imageAssetCount} imgs`;
+        document.getElementById("epubMetaMs").textContent = `${res.parseMs} ms`;
+
+        document.getElementById("epubMetricVersion").textContent = `EPUB ${res.epubVersion}`;
+        document.getElementById("epubMetricVersionSub").textContent = res.majorVer >= 3 ? "Meets EPUB 3 baseline" : "Legacy (fails EU EAA)";
+        document.getElementById("epubMetricSize").textContent = `${econ.mb.toFixed(2)} MB`;
+        document.getElementById("epubMetricFee").textContent = `~$${econ.deliveryFee.toFixed(2)} / sale @ $0.15/MB`;
+
+        if (econ.eligible70) {
+          document.getElementById("epubMetricRoyalty").textContent = `$${econ.royalty70.toFixed(2)} net`;
+          document.getElementById("epubMetricRoyaltySub").textContent = `70% @ $${econ.price.toFixed(2)} (vs $${econ.royalty35.toFixed(2)} @ 35%)`;
+        } else {
+          document.getElementById("epubMetricRoyalty").textContent = `$${econ.royalty35.toFixed(2)} net`;
+          document.getElementById("epubMetricRoyaltySub").textContent = `35% tier ($0 fee outside $2.99–$12.99)`;
+        }
+
+        const items = [];
+        if (res.zipBombBlocked > 0) {
+          items.push({
+            type: "fail",
+            tag: "FAIL",
+            title: `Oversized / Potential Zip-Bomb Entry Blocked (${res.zipBombBlocked})`,
+            desc: "Skipped compressed archive entry exceeding browser decompression safety limits (16 MiB text/XML / 256 MiB entry)."
+          });
+        }
+        if (res.truncatedEntries || res.truncatedSpine) {
+          items.push({
+            type: "warn",
+            tag: "WARN",
+            title: "Large Archive Scan Capped for Responsiveness",
+            desc: `Scanned first ${MAX_ZIP_ENTRIES.toLocaleString()} ZIP entries / ${MAX_SPINE_DOCS} spine documents safely in memory.`
+          });
+        }
+        // 1. Version
+        if (res.majorVer >= 3) {
+          items.push({ type: "pass", tag: "PASS", title: `EPUB ${res.epubVersion} Format Standard`, desc: "Uses modern EPUB 3 packaging required for EU Accessibility Act compliance and KDP Enhanced Typesetting." });
+        } else {
+          items.push({ type: "fail", tag: "FAIL", title: `Legacy EPUB ${res.epubVersion} Detected`, desc: "EU Accessibility Act (enforced June 28, 2025) requires EPUB 3; EPUB 2 lacks semantic navigation and accessibility metadata." });
+        }
+
+        // 2. DRM / OCF
+        if (res.drmEncrypted) {
+          items.push({ type: "fail", tag: "FAIL", title: "DRM / Encrypted Entries Inside Archive", desc: "Amazon KDP rejects pre-encrypted EPUB files and automated QA cannot inspect locked XHTML." });
+        } else if (!res.mimetypeOk) {
+          items.push({ type: "warn", tag: "WARN", title: "OCF Mimetype Container Issue", desc: "First ZIP entry must be uncompressed 'mimetype' with no extra field and exact 20 bytes 'application/epub+zip' (no trailing CR/LF)." });
+        } else {
+          const obfNote = res.obfuscatedFonts > 0 ? ` (${res.obfuscatedFonts} obfuscated font(s) allowed)` : "";
+          items.push({ type: "pass", tag: "PASS", title: "Clean OCF Container & Zero DRM", desc: `Exact uncompressed mimetype verified across ${res.totalEntries} archive files in ${res.parseMs} ms${obfNote}.` });
+        }
+
+        // 3. Navigation Document
+        if (res.hasValidNavToc && res.navTocLinks > 0) {
+          items.push({ type: "pass", tag: "PASS", title: `EPUB 3 Navigation Document (${res.navTocLinks} TOC links)`, desc: "Detected properties='nav' document with <nav epub:type='toc'> landmark structure." });
+        } else {
+          items.push({ type: "fail", tag: "FAIL", title: "Missing EPUB 3 <nav epub:type='toc'>", desc: "Add an XHTML Navigation Document with properties='nav' in OPF manifest for Kindle TOC and screen readers." });
+        }
+
+        // 4. Schema.org EAA Metadata (4 mandatory + 2 recommended)
+        const metaPresent = Object.values(res.eaaMeta).filter(Boolean).length;
+        const missingMeta = Object.entries(res.eaaMeta).filter(([, v]) => !v).map(([k]) => "schema:" + k);
+        const missingRec = Object.entries(res.eaaRecommended).filter(([, v]) => !v).map(([k]) => (k === "conformsTo" ? "dcterms:" : "schema:") + k);
+        if (metaPresent === 4 && missingRec.length === 0) {
+          items.push({ type: "pass", tag: "PASS", title: "Complete EU EAA Accessibility Metadata (4/4 + Conformance)", desc: "accessMode, accessModeSufficient, accessibilityFeature, accessibilityHazard, accessibilitySummary, and dcterms:conformsTo found." });
+        } else if (metaPresent === 4) {
+          items.push({
+            type: "warn",
+            tag: "WARN",
+            title: "Mandatory EAA Tags Present (4/4) — Recommended Tags Missing",
+            desc: `All 4 mandatory schema tags present; consider adding recommended ${missingRec.join(", ")} for full ACE by DAISY pass.`
+          });
+        } else {
+          items.push({
+            type: metaPresent === 0 ? "fail" : "warn",
+            tag: metaPresent === 0 ? "FAIL" : "WARN",
+            title: `Missing Mandatory EU EAA Metadata (${missingMeta.length} of 4)`,
+            desc: `Add ${missingMeta.join(", ")} in OPF <metadata>${missingRec.length ? ` (plus recommended ${missingRec.join(", ")})` : ""}.`
+          });
+        }
+
+        // 5. Image & Inline SVG Alt Text
+        if (res.totalImgs === 0 && res.unlabelledSvgCount === 0) {
+          items.push({ type: "pass", tag: "PASS", title: "No Inline XHTML Images Requiring Alt Text", desc: "0 non-decorative <img> or unlabelled <svg> elements across spine documents." });
+        } else if (res.missingAltCount > 0 || res.unlabelledSvgCount > 0) {
+          const svgNote = res.unlabelledSvgCount > 0 ? ` + ${res.unlabelledSvgCount} unlabelled inline <svg>` : "";
+          items.push({
+            type: "fail",
+            tag: "FAIL",
+            title: `${res.missingAltCount} Missing Image 'alt'${svgNote}`,
+            desc: `WCAG / EU EAA blocker${res.missingAltFiles.length ? ` (e.g., ${res.missingAltFiles.join(", ")})` : ""}. Every non-decorative <img> needs alt="..." and inline <svg> needs <title> or aria-hidden="true".`
+          });
+        } else if (res.emptyAltCount === res.totalImgs) {
+          items.push({
+            type: "warn",
+            tag: "WARN",
+            title: `All ${res.totalImgs} Images Have Empty alt=""`,
+            desc: "Empty alt='' marks images as decorative. Verify meaningful figures, maps, or photos include real descriptions."
+          });
+        } else {
+          items.push({
+            type: "pass",
+            tag: "PASS",
+            title: `All ${res.totalImgs} Images Have 'alt' Attributes`,
+            desc: `${res.descriptiveAltCount} descriptive alt text entries + ${res.emptyAltCount} decorative alt="".`
+          });
+        }
+
+        // 6. Language & Heading Hierarchy
+        const structIssues = [];
+        if (!res.lang) structIssues.push("missing dc:language in OPF");
+        if (res.headingSkipCount > 0) structIssues.push(`${res.headingSkipCount} skipped heading level(s) (${res.headingSkipExamples.join("; ")})`);
+        if (res.xhtmlErrors > 0) structIssues.push(`${res.xhtmlErrors} malformed XML/XHTML parsererror(s)`);
+        if (structIssues.length > 0) {
+          items.push({
+            type: res.xhtmlErrors > 0 || !res.lang ? "fail" : "warn",
+            tag: res.xhtmlErrors > 0 || !res.lang ? "FAIL" : "WARN",
+            title: "Semantic Language or Heading Structure Issues",
+            desc: `Found: ${structIssues.join("; ")}. Screen readers rely on unbroken heading levels and declared language.`
+          });
+        } else if (res.missingLangDocs > 0) {
+          items.push({
+            type: "info",
+            tag: "INFO",
+            title: `XHTML Docs Inherit Language from OPF (${res.missingLangDocs} without html[lang])`,
+            desc: `OPF dc:language="${res.lang}" provides inheritance, though explicitly setting lang & xml:lang on <html> is recommended.`
+          });
+        } else {
+          items.push({
+            type: "pass",
+            tag: "PASS",
+            title: "Clean Language Tags & Heading Hierarchy",
+            desc: `OPF dc:language="${res.lang}", all ${res.spineParsedCount} XHTML spine files declare lang, zero heading level skips.`
+          });
+        }
+
+        // 7. KDP $0.15/MB Delivery Cost
+        if (econ.eligible70 && econ.royalty35 > econ.royalty70) {
+          items.push({
+            type: "fail",
+            tag: "FAIL",
+            title: `70% Royalty Pays Less Than 35% ($${econ.royalty70.toFixed(2)} vs $${econ.royalty35.toFixed(2)})`,
+            desc: `At ${econ.mb.toFixed(2)} MB ($${econ.deliveryFee.toFixed(2)} KDP delivery fee), image bloat wipes out 70% margins. Compress images or switch to 35% tier.`
+          });
+        } else if (econ.deliveryFee >= 0.50) {
+          const feeSharePct = econ.eligible70 && econ.royalty70 > 0 ? Math.min(999, Math.round((econ.deliveryFee * 0.7 / econ.royalty70) * 100)) : 0;
+          items.push({
+            type: "warn",
+            tag: "WARN",
+            title: `High KDP Delivery Cost (~$${econ.deliveryFee.toFixed(2)} / sale)`,
+            desc: `At ${econ.mb.toFixed(2)} MB, KDP's $0.15/MB fee reduces 70% payout (${feeSharePct}% of net royalty). Optimize heaviest images below.`
+          });
+        } else {
+          items.push({
+            type: "pass",
+            tag: "PASS",
+            title: `Slim Delivery Footprint (${econ.mb.toFixed(2)} MB ≈ $${econ.deliveryFee.toFixed(2)}/sale)`,
+            desc: "Well-optimized EPUB keeps KDP $0.15/MB delivery fees minimal on the 70% royalty tier."
+          });
+        }
+
+        if (res.isFixedLayout) {
+          items.push({
+            type: "info",
+            tag: "INFO",
+            title: "Fixed-Layout EPUB Detected (pre-paginated)",
+            desc: "Fixed-layout files often face stricter EU EAA reflow exemptions; consider reflowable EPUB 3 unless strictly visual."
+          });
+        }
+
+        // Compute EAA Readiness score across core EAA checks (version, nav, 4 mandatory schema tags, alt text, lang/headings)
+        const eaaChecksPassed = [
+          res.majorVer >= 3,
+          res.hasValidNavToc && res.navTocLinks > 0,
+          metaPresent === 4,
+          res.missingAltCount === 0 && res.unlabelledSvgCount === 0,
+          res.zipBombBlocked === 0 && Boolean(res.lang) && res.headingSkipCount === 0 && res.xhtmlErrors === 0
+        ].filter(Boolean).length;
+        document.getElementById("epubMetricEaa").textContent = `${eaaChecksPassed} / 5 Ready`;
+        document.getElementById("epubMetricEaaSub").textContent = eaaChecksPassed === 5 ? "All 5 core EAA checks passed" : `${5 - eaaChecksPassed} EAA blocker(s) flagged`;
+
+        statusEl.innerHTML = items.map((it) => `
+          <div class="badge-card">
+            <span class="badge-tag tag-${it.type}">${it.tag}</span>
+            <div>
+              <div class="badge-title">${escHtml(it.title)}</div>
+              <div class="badge-desc">${escHtml(it.desc)}</div>
+            </div>
+          </div>
+        `).join("");
+
+        renderContextualCta(helpEl, items, "epub_audit");
+
+        totalLabel.textContent = `${res.totalEntries} files · ${formatBytesHuman(res.totalBytes)} total`;
+        if (!res.topAssets.length) {
+          tableWrap.innerHTML = '<div style="padding:18px;text-align:center;font-size:12px;color:var(--dim);">No entries found inside ZIP archive.</div>';
+        } else {
+          const rows = res.topAssets.map((a) => {
+            const pct = res.totalBytes > 0 ? Math.min(100, (a.compSize / res.totalBytes) * 100) : 0;
+            const costShare = (a.compSize / (1024 * 1024)) * 0.15;
+            return `
+              <tr>
+                <td><code>${escHtml(a.name)}</code></td>
+                <td class="tabular">${formatBytesHuman(a.compSize)}</td>
+                <td class="tabular">
+                  <span class="epub-bar-track"><span class="epub-bar-fill" style="width:${pct.toFixed(1)}%;"></span></span>
+                  ${pct.toFixed(1)}%
+                </td>
+                <td class="tabular" style="color:${costShare >= 0.15 ? 'var(--warn)' : 'var(--muted)'};">~$${costShare.toFixed(3)}</td>
+              </tr>
+            `;
+          }).join("");
+          tableWrap.innerHTML = `
+            <table class="epub-table">
+              <thead>
+                <tr>
+                  <th>Archive File</th>
+                  <th>ZIP Size</th>
+                  <th>Share of Package</th>
+                  <th>Est. KDP Fee ($0.15/MB)</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          `;
+        }
+      }
+
+      async function handleEpubFile(file) {
+        if (!file) return;
+        const seq = ++epubParseSeq;
+        epubDropzoneTitle.textContent = `Parsing ${file.name} (${formatBytesHuman(file.size)})...`;
+        epubDropzoneSub.textContent = "Inspecting ZIP entries, OPF metadata, and XHTML spine locally...";
+        try {
+          const buf = await file.arrayBuffer();
+          if (seq !== epubParseSeq) return;
+          const u8 = new Uint8Array(buf);
+          const parsed = await auditEpubBytes(u8, file.name);
+          if (seq !== epubParseSeq) return;
+          epubAuditState = parsed;
+          epubDropzone.classList.add("loaded");
+          btnClearEpub.classList.remove("hidden");
+          if (epubAuditState.error) {
+            epubDropzoneTitle.textContent = `EPUB Error: ${file.name}`;
+            epubDropzoneSub.textContent = epubAuditState.error;
+          } else {
+            epubDropzoneTitle.textContent = `Audited: ${file.name}`;
+            epubDropzoneSub.textContent = `EPUB ${epubAuditState.epubVersion} · ${formatBytesHuman(file.size)} · ${epubAuditState.spineParsedCount} XHTML docs`;
+          }
+          renderEpubAudit();
+        } catch (err) {
+          if (seq !== epubParseSeq) return;
+          epubAuditState = { fileName: file.name, totalBytes: file.size || 0, parseMs: 0, error: String(err && err.message ? err.message : err) };
+          renderEpubAudit();
+        }
+      }
+
+      epubDropzone.addEventListener("click", () => epubFileInput.click());
+      bindDropzoneKeys(epubDropzone, epubFileInput);
+      epubDropzone.addEventListener("dragover", (e) => { e.preventDefault(); epubDropzone.classList.add("dragover"); });
+      epubDropzone.addEventListener("dragleave", () => epubDropzone.classList.remove("dragover"));
+      epubDropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        epubDropzone.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleEpubFile(e.dataTransfer.files[0]);
+      });
+      epubFileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) handleEpubFile(e.target.files[0]);
+      });
+      btnClearEpub.addEventListener("click", () => {
+        epubParseSeq++;
+        epubAuditState = null;
+        epubFileInput.value = "";
+        epubDropzone.classList.remove("loaded");
+        btnClearEpub.classList.add("hidden");
+        epubDropzoneTitle.textContent = "Drop Compiled .epub File";
+        epubDropzoneSub.textContent = "Parses ZIP, OPF, Nav & XHTML locally via DecompressionStream — zero uploads";
+        renderEpubAudit();
+      });
+      btnDemoEpub.addEventListener("click", async () => {
+        const seq = ++epubParseSeq;
+        const u8 = buildDemoEpubBytes();
+        const parsed = await auditEpubBytes(u8, "legacy-epub2-demo.epub");
+        if (seq !== epubParseSeq) return;
+        epubAuditState = parsed;
+        epubDropzone.classList.add("loaded");
+        btnClearEpub.classList.remove("hidden");
+        epubDropzoneTitle.textContent = "Demo EPUB Loaded (legacy-epub2-demo.epub)";
+        epubDropzoneSub.textContent = `Synthetic EPUB 2.0 · ${formatBytesHuman(u8.length)} · Shows EAA blockers & $0.15/MB fee`;
+        renderEpubAudit();
+      });
+      epubListPriceInput.addEventListener("input", () => {
+        if (epubAuditState) renderEpubAudit();
+      });
+      btnCopyEpubReport.addEventListener("click", async () => {
+        if (!epubAuditState || epubAuditState.error) return;
+        const econ = computeEpubRoyalty(epubAuditState.totalBytes, epubListPriceInput.value);
+        const lines = [
+          `KDP Pre-Flight Inspector v1.3.1 — EPUB Audit`,
+          `File: ${epubAuditState.fileName} (${formatBytesHuman(epubAuditState.totalBytes)})`,
+          `Title: ${epubAuditState.title} | Version: EPUB ${epubAuditState.epubVersion} | Lang: ${epubAuditState.lang || "missing"}`,
+          `Nav TOC: ${epubAuditState.hasValidNavToc ? "PASS" : "MISSING"} | Missing Alt: ${epubAuditState.missingAltCount}/${epubAuditState.totalImgs} | Heading Skips: ${epubAuditState.headingSkipCount}`,
+          `Schema EAA Meta (4 mandatory): accessMode=${epubAuditState.eaaMeta.accessMode}, accessModeSufficient=${epubAuditState.eaaMeta.accessModeSufficient}, feature=${epubAuditState.eaaMeta.accessibilityFeature}, hazard=${epubAuditState.eaaMeta.accessibilityHazard}`,
+          `KDP $0.15/MB Fee: ~$${econ.deliveryFee.toFixed(2)} | Est Net Royalty @ $${econ.price.toFixed(2)}: ${econ.eligible70 ? "$" + econ.royalty70.toFixed(2) + " (70%)" : "$" + econ.royalty35.toFixed(2) + " (35%)"}`
+        ].join("\n");
+        let copied = false;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(lines);
+            copied = true;
+          }
+        } catch (_) {}
+        if (!copied) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = lines;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            copied = document.execCommand("copy");
+            document.body.removeChild(ta);
+          } catch (_) {}
+        }
+        const orig = btnCopyEpubReport.textContent;
+        btnCopyEpubReport.textContent = copied ? "Copied!" : "Copy blocked";
+        setTimeout(() => { btnCopyEpubReport.textContent = orig; }, 1600);
+      });
+
       // Initialize
       renderCoverInspector();
       evaluateMetadata();
 
-      // Optional URL demo mode (?demo=cover | ?demo=meta)
+      // Optional URL demo mode (?demo=cover | ?demo=meta | ?demo=epub)
       const demoParam = new URLSearchParams(window.location.search).get("demo");
       if (demoParam === "cover") {
         document.getElementById("btnDemoCover").click();
@@ -2808,6 +4032,10 @@
         const metaTabBtn = document.querySelector('.tab-btn[data-tab="metadata"]');
         if (metaTabBtn) metaTabBtn.click();
         document.getElementById("btnDemoMeta").click();
+      } else if (demoParam === "epub") {
+        const epubTabBtn = document.querySelector('.tab-btn[data-tab="epub"]');
+        if (epubTabBtn) epubTabBtn.click();
+        btnDemoEpub.click();
       }
     })();
   </script>
