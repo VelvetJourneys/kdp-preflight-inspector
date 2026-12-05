@@ -950,6 +950,7 @@
     }
 
     .epub-bar-fill {
+      display: block;
       height: 100%;
       background: var(--gold);
       border-radius: 999px;
@@ -1222,7 +1223,7 @@
         <aside class="panel">
           <div class="panel-title">
             <span>EPUB 3 &amp; EAA Inspector (v1.3.1)</span>
-            <button class="btn hidden" id="btnClearEpub" type="button" style="padding:4px 9px;font-size:11px;">Clear EPUB</button>
+            <button class="btn hidden" id="btnClearEpub" type="button" style="padding:4px 9px;font-size:11px;white-space:nowrap;flex-shrink:0;">Clear EPUB</button>
           </div>
 
           <div class="dropzone" id="epubDropzone" tabindex="0" role="button" aria-label="Upload compiled EPUB file">
