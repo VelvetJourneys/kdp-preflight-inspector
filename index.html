@@ -1161,7 +1161,7 @@
         Built by <strong style="color:var(--text);">Velvet Studio</strong> · Client-side only · Zero telemetry · MIT License
       </div>
       <div class="footer-links">
-        <a href="https://destinations.velvetjourneys.online/work-with-me/?utm_source=kdp_preflight&amp;utm_medium=footer" target="_blank" rel="noopener">Studio Showcase &amp; Pilots ($250–$900)</a>
+        <a href="https://destinations.velvetjourneys.online/work-with-me/?utm_source=kdp_preflight&amp;utm_medium=footer" target="_blank" rel="noopener">Studio Showcase &amp; Services ($150–$900)</a>
         <a href="https://destinations.velvetjourneys.online/assets/docs/Velvet-Studio-Dossier-2026.pdf" target="_blank" rel="noopener">Studio Dossier (PDF)</a>
         <a href="https://destinations.velvetjourneys.online/#books" target="_blank" rel="noopener">Live KDP Portfolio</a>
         <a href="https://github.com/VelvetJourneys/kdp-preflight-inspector" target="_blank" rel="noopener">GitHub Source (MIT)</a>
@@ -2278,8 +2278,8 @@
         const sub = document.createElement("div");
         sub.className = "fix-cta-sub";
         sub.textContent = campaign === "metadata_audit"
-          ? "Need KDP keyword restructuring, A+ visual modules, or print-ready formatting? 48h flat-rate pilot ($250)."
-          : "Want KDP-compliant print files, embedded fonts, and full cover wraps delivered in 48h? Flat-rate pilot ($250).";
+          ? "Need KDP keyword restructuring, A+ visual modules ($250), or 48h print-ready formatting ($150)?"
+          : "Want KDP-compliant print files, embedded fonts, and a 300 DPI cover wrap delivered in 48h? Flat-rate fix ($150).";
         textWrap.appendChild(sub);
 
         main.appendChild(textWrap);
@@ -2290,10 +2290,12 @@
 
         const btn = document.createElement("a");
         btn.className = "btn-gold-sm";
-        btn.href = `https://destinations.velvetjourneys.online/work-with-me/?utm_source=kdp_preflight&utm_medium=fail_cta&utm_campaign=${encodeURIComponent(campaign)}`;
+        btn.href = "https://contra.com/abduraman_umerov/services?r=abduraman_umerov";
         btn.target = "_blank";
         btn.rel = "noopener";
-        btn.textContent = "Fix Files ($250 Pilot) →";
+        btn.textContent = campaign === "metadata_audit"
+          ? "Book 48h Pilot ($150–$250) →"
+          : "Fix Print Files ($150 · 48h) →";
         actions.appendChild(btn);
 
         const pdfLink = document.createElement("a");
