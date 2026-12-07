@@ -1407,13 +1407,13 @@
 
           <div class="field" style="margin-bottom:0;">
             <label class="field-label" style="margin-bottom:6px;">
-              <span>Interior PDF Auto-Sync (v1.2)</span>
+              <span>Interior PDF Auto-Sync &amp; TDMRep</span>
               <button type="button" class="btn hidden" id="btnClearPdf" style="padding:2px 8px;font-size:10px;line-height:1.3;">Clear PDF</button>
             </label>
             <div class="dropzone" id="pdfDropzone" tabindex="0" role="button" aria-label="Upload interior PDF manuscript" style="margin-bottom:0;padding:12px;">
               <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" class="hidden" />
-              <div class="dropzone-title" id="pdfDropzoneTitle" style="font-size:12.5px;">Drop Interior PDF for Page &amp; Font Audit</div>
-              <div class="dropzone-sub" id="pdfDropzoneSub">Syncs page count, trim box &amp; embedded fonts locally</div>
+              <div class="dropzone-title" id="pdfDropzoneTitle" style="font-size:12.5px;">Drop Interior PDF (Geometry, Fonts &amp; W3C TDMRep)</div>
+              <div class="dropzone-sub" id="pdfDropzoneSub">Audits page count, trim box, embedded fonts &amp; EU AI opt-out locally</div>
             </div>
           </div>
 
@@ -2918,8 +2918,8 @@
         state.interiorPdf = null;
         pdfFileInput.value = "";
         btnClearPdf.classList.add("hidden");
-        pdfDropzoneTitle.textContent = "Drop Interior PDF for Page & Font Audit";
-        pdfDropzoneSub.textContent = "Syncs page count, trim box & embedded fonts locally";
+        pdfDropzoneTitle.textContent = "Drop Interior PDF (Geometry, Fonts & W3C TDMRep)";
+        pdfDropzoneSub.textContent = "Audits page count, trim box, embedded fonts & EU AI opt-out locally";
         hidePdfTdm();
         renderCoverInspector();
       }
@@ -5268,14 +5268,18 @@
         cliffLbl.textContent = `60% Tier: ${mkt.sym}${mkt.cliff.toFixed(2)}+`;
         svg.appendChild(cliffLbl);
 
-        // Zone tags bottom
-        const z50 = mk("text", { x: Math.max(padL + 8, xCliff - 12), y: padT + plotH - 8, "text-anchor": "end", fill: "var(--fail)", "font-size": "10.5", "font-weight": "700" });
-        z50.textContent = "50% CLIFF";
-        svg.appendChild(z50);
+        // Zone tags bottom (render only when the zone has room to avoid clipping)
+        if (xCliff - padL >= 72) {
+          const z50 = mk("text", { x: xCliff - 12, y: padT + plotH - 8, "text-anchor": "end", fill: "var(--fail)", "font-size": "10.5", "font-weight": "700" });
+          z50.textContent = "50% CLIFF";
+          svg.appendChild(z50);
+        }
 
-        const z60 = mk("text", { x: Math.min(padL + plotW - 8, xCliff + 10), y: padT + plotH - 8, fill: "var(--pass)", "font-size": "10.5", "font-weight": "700" });
-        z60.textContent = "60% ZONE";
-        svg.appendChild(z60);
+        if ((padL + plotW) - xCliff >= 72) {
+          const z60 = mk("text", { x: Math.max(padL + 10, xCliff + 10), y: padT + plotH - 8, fill: "var(--pass)", "font-size": "10.5", "font-weight": "700" });
+          z60.textContent = "60% ZONE";
+          svg.appendChild(z60);
+        }
 
         // Current price live marker
         const curX = Math.max(padL, Math.min(padL + plotW, px(curPrice)));
