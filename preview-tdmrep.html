@@ -1578,7 +1578,7 @@
       <div class="inspector-grid">
         <aside class="panel">
           <div class="panel-title">
-            <span>EPUB 3 &amp; EAA Inspector (v1.3.1)</span>
+            <span>EPUB 3, EU EAA &amp; TDMRep Inspector (v1.4.0)</span>
             <button class="btn hidden" id="btnClearEpub" type="button" style="padding:4px 9px;font-size:11px;white-space:nowrap;flex-shrink:0;">Clear EPUB</button>
           </div>
 
@@ -2422,7 +2422,7 @@
             check: 1,
             severity: "error",
             title: "tdm:reservation Missing",
-            desc: "Document XMP has no tdm:reservation. Add tdm:reservation = 1 (or 0) to declare the EU text-and-data-mining opt-out."
+            desc: `${scope === "epub" ? "OPF <metadata>" : "Document XMP"} has no tdm:reservation. Add tdm:reservation = 1 (or 0) to declare the EU text-and-data-mining opt-out.`
           });
           return checks;
         }
