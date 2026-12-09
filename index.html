@@ -70,7 +70,7 @@
             "name": "What is the difference between PDF TrimBox and MediaBox for KDP full-bleed interiors?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "In PDF/X-1a and PDF/X-4 files, TrimBox stores the final trimmed book dimensions while MediaBox may be larger due to bleed or crop marks. For KDP full-bleed uploads without separate trim metadata, KDP adds 0.125 inches to width (outer edge only, never the spine) and 0.25 inches to height."
+              "text": "In PDF/X files, TrimBox defines the trimmed page size only when it differs from MediaBox with KDP's asymmetric bleed pattern (0 inside at the spine, 0.125 inches outside, top, and bottom; alternating left/right on even/odd pages). A TrimBox equal to MediaBox carries no trim info. Otherwise, specify No Bleed vs Full Bleed explicitly so 6.125 x 9.25 inches is never guessed."
             }
           },
           {
@@ -1415,6 +1415,13 @@
               <div class="dropzone-title" id="pdfDropzoneTitle" style="font-size:12.5px;">Drop Interior PDF (Geometry, Fonts &amp; W3C TDMRep)</div>
               <div class="dropzone-sub" id="pdfDropzoneSub">Audits page count, trim box, embedded fonts &amp; EU AI opt-out locally</div>
             </div>
+            <div style="margin-top:8px;">
+              <label class="field-label" style="margin-bottom:4px;"><span>Interior Bleed Setting</span><span style="font-size:10px;color:var(--text-muted);">Explicit KDP rule</span></label>
+              <div class="segmented" id="interiorBleedToggle">
+                <button type="button" class="seg-btn active" data-interior-bleed="none">No Bleed</button>
+                <button type="button" class="seg-btn" data-interior-bleed="bleed">Full Bleed (+0.125"W / +0.25"H)</button>
+              </div>
+            </div>
           </div>
 
           <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
@@ -1903,7 +1910,7 @@
         </details>
         <details class="faq-item">
           <summary>TrimBox vs MediaBox for PDF/X and full-bleed books?</summary>
-          <p>PDF/X-1a and PDF/X-4 files store the trimmed page dimensions in <code>TrimBox</code> even when <code>MediaBox</code> includes bleed or crop marks. KDP full-bleed interiors add <code>+0.125"</code> width (outer edge only, never the spine) and <code>+0.25"</code> height.</p>
+          <p><code>TrimBox</code> is used as authoritative trim only when it differs from <code>MediaBox</code> and matches KDP's asymmetric bleed offsets (<code>0"</code> at the spine, <code>0.125"</code> outside, top, and bottom). A <code>TrimBox</code> equal to <code>MediaBox</code> carries no trim info, so select <strong>No Bleed</strong> or <strong>Full Bleed</strong> explicitly.</p>
         </details>
         <details class="faq-item">
           <summary>Why 50 UTF-8 bytes instead of 50 keyword characters?</summary>
@@ -1986,6 +1993,7 @@
         loadedImg: null,
         loadedName: "",
         isDemoImage: false,
+        interiorBleed: "none",
         interiorPdf: null
       };
 
@@ -2192,6 +2200,15 @@
       ].forEach(([id, key]) => {
         document.getElementById(id).addEventListener("change", (e) => {
           state[key] = e.target.checked;
+          renderCoverInspector();
+        });
+      });
+
+      document.querySelectorAll("#interiorBleedToggle .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#interiorBleedToggle .seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.interiorBleed = btn.dataset.interiorBleed === "bleed" ? "bleed" : "none";
           renderCoverInspector();
         });
       });
@@ -2642,8 +2659,11 @@
         let maxPagesCount = 0;
         let pageTrimBoxPts = null;
         let pagesTrimBoxPts = null;
+        let pageCropBoxPts = null;
+        let pagesCropBoxPts = null;
         let pageMediaBoxPts = null;
         let pagesMediaBoxPts = null;
+        let bothTrimAndArtBox = false;
         let rotate = null;
         const pageBoxes = [];
 
@@ -2655,14 +2675,19 @@
             const cnt = resolveInt(body, "Count");
             if (cnt !== null && cnt > maxPagesCount) maxPagesCount = cnt;
             if (!pagesTrimBoxPts) pagesTrimBoxPts = resolveBox(body, "TrimBox");
+            if (!pagesCropBoxPts) pagesCropBoxPts = resolveBox(body, "CropBox");
             if (!pagesMediaBoxPts) pagesMediaBoxPts = resolveBox(body, "MediaBox");
             if (rotate === null) rotate = resolveInt(body, "Rotate");
           } else if (/\/Type\s*\/Page\b(?!s)/.test(body)) {
             leafPageCount++;
             const t = resolveBox(body, "TrimBox");
+            const art = resolveBox(body, "ArtBox");
+            const cb = resolveBox(body, "CropBox");
             const mb = resolveBox(body, "MediaBox");
-            if (t) pageBoxes.push(t); else if (mb) pageBoxes.push(mb);
+            if (t && art) bothTrimAndArtBox = true;
+            if (t) pageBoxes.push(t); else if (cb) pageBoxes.push(cb); else if (mb) pageBoxes.push(mb);
             if (!pageTrimBoxPts) pageTrimBoxPts = t;
+            if (!pageCropBoxPts) pageCropBoxPts = cb;
             if (!pageMediaBoxPts) pageMediaBoxPts = mb;
             if (rotate === null) rotate = resolveInt(body, "Rotate");
           }
@@ -2677,28 +2702,80 @@
           throw new Error("Could not locate the PDF page tree (/Count or /Page objects). The file may be damaged or use unsupported compression.");
         }
 
-        // 2. Trim dimensions in inches (B4: apply /Rotate)
-        const chosenTrim = pageTrimBoxPts || pagesTrimBoxPts;
-        const chosenMedia = pageMediaBoxPts || pagesMediaBoxPts;
-        const boxPts = chosenTrim || chosenMedia;
-        const trimBoxSource = chosenTrim ? "TrimBox" : (chosenMedia ? "MediaBox" : null);
-        const effRotate = ((rotate || 0) % 360);
+        // 2. Trim dimensions in inches (ISO PDF/X + KDP 2-step rule; apply /Rotate)
+        function normBox(b) {
+          if (!b || b.length !== 4 || !b.every((v) => !isNaN(v))) return null;
+          return [Math.min(b[0], b[2]), Math.min(b[1], b[3]), Math.max(b[0], b[2]), Math.max(b[1], b[3])];
+        }
+        const chosenTrim = normBox(pageTrimBoxPts || pagesTrimBoxPts);
+        const chosenCrop = normBox(pageCropBoxPts || pagesCropBoxPts);
+        const chosenMedia = normBox(pageMediaBoxPts || pagesMediaBoxPts);
+        const effRotate = (((rotate || 0) % 360) + 360) % 360;
+        const swapped = effRotate === 90 || effRotate === 270;
+
+        let trimBoxMode = "none";
+        let symmetricTrimBoxBleed = false;
         let trimWIn = null;
         let trimHIn = null;
-        if (boxPts && boxPts.length === 4 && boxPts.every((v) => !isNaN(v))) {
-          trimWIn = Math.abs(boxPts[2] - boxPts[0]) / 72;
-          trimHIn = Math.abs(boxPts[3] - boxPts[1]) / 72;
-          if (effRotate === 90 || effRotate === 270) {
-            const tmp = trimWIn; trimWIn = trimHIn; trimHIn = tmp;
-          }
+        let pageWIn = null;
+        let pageHIn = null;
+
+        const pageBoxForFallback = chosenCrop || chosenMedia || chosenTrim;
+        if (pageBoxForFallback) {
+          pageWIn = (pageBoxForFallback[2] - pageBoxForFallback[0]) / 72;
+          pageHIn = (pageBoxForFallback[3] - pageBoxForFallback[1]) / 72;
+          if (swapped) { const tmp = pageWIn; pageWIn = pageHIn; pageHIn = tmp; }
         }
 
-        // Mixed-size detection (B12)
+        if (chosenTrim && chosenMedia) {
+          const lOff = (chosenTrim[0] - chosenMedia[0]) / 72;
+          const bOff = (chosenTrim[1] - chosenMedia[1]) / 72;
+          const rOff = (chosenMedia[2] - chosenTrim[2]) / 72;
+          const tOff = (chosenMedia[3] - chosenTrim[3]) / 72;
+          const maxDiff = Math.max(Math.abs(lOff), Math.abs(rOff), Math.abs(tOff), Math.abs(bOff));
+
+          if (maxDiff > 0.015) {
+            const h1 = swapped ? bOff : lOff;
+            const h2 = swapped ? tOff : rOff;
+            const v1 = swapped ? lOff : bOff;
+            const v2 = swapped ? rOff : tOff;
+            const isBleed = (x) => Math.abs(x - 0.125) <= 0.02;
+            const isZero = (x) => Math.abs(x) <= 0.02;
+
+            if (isBleed(v1) && isBleed(v2) && ((isZero(h1) && isBleed(h2)) || (isBleed(h1) && isZero(h2)))) {
+              trimBoxMode = "kdp-trimbox";
+              trimWIn = (chosenTrim[2] - chosenTrim[0]) / 72;
+              trimHIn = (chosenTrim[3] - chosenTrim[1]) / 72;
+              if (swapped) { const tmp = trimWIn; trimWIn = trimHIn; trimHIn = tmp; }
+            } else if (isBleed(h1) && isBleed(h2) && isBleed(v1) && isBleed(v2)) {
+              trimBoxMode = "symmetric-trimbox";
+              symmetricTrimBoxBleed = true;
+              trimWIn = pageWIn;
+              trimHIn = pageHIn;
+            } else {
+              trimBoxMode = "non-kdp-trimbox";
+              trimWIn = pageWIn;
+              trimHIn = pageHIn;
+            }
+          } else {
+            trimBoxMode = "trim-equals-media";
+            trimWIn = pageWIn;
+            trimHIn = pageHIn;
+          }
+        } else if (pageBoxForFallback) {
+          trimBoxMode = chosenCrop ? "cropbox" : "mediabox";
+          trimWIn = pageWIn;
+          trimHIn = pageHIn;
+        }
+        const trimBoxSource = trimBoxMode === "kdp-trimbox" ? "TrimBox" : (chosenCrop ? "CropBox" : (chosenMedia ? "MediaBox" : null));
+
+        // Mixed-size detection (compare page width x height, NOT raw x1/x2 offsets which alternate odd/even in KDP PDF/X)
         let mixedSizes = false;
         if (pageBoxes.length > 1) {
-          const key0 = pageBoxes[0].map((v) => Math.round(v)).join(",");
+          const dimKey = (b) => `${Math.round(Math.abs(b[2] - b[0]))}x${Math.round(Math.abs(b[3] - b[1]))}`;
+          const key0 = dimKey(pageBoxes[0]);
           for (let i = 1; i < pageBoxes.length; i++) {
-            if (pageBoxes[i].map((v) => Math.round(v)).join(",") !== key0) { mixedSizes = true; break; }
+            if (dimKey(pageBoxes[i]) !== key0) { mixedSizes = true; break; }
           }
         }
 
@@ -2803,7 +2880,12 @@
           pages,
           trimWIn,
           trimHIn,
+          pageWIn,
+          pageHIn,
           trimBoxSource,
+          trimBoxMode,
+          symmetricTrimBoxBleed,
+          bothTrimAndArtBox,
           rotate: effRotate,
           mixedSizes,
           embeddedFonts: Array.from(new Set(embeddedFonts)),
@@ -2875,7 +2957,12 @@
               pages: result.pages,
               trimWIn: result.trimWIn,
               trimHIn: result.trimHIn,
+              pageWIn: result.pageWIn,
+              pageHIn: result.pageHIn,
               trimBoxSource: result.trimBoxSource,
+              trimBoxMode: result.trimBoxMode,
+              symmetricTrimBoxBleed: result.symmetricTrimBoxBleed,
+              bothTrimAndArtBox: result.bothTrimAndArtBox,
               embeddedCount: result.embeddedFonts.length,
               unembeddedFonts: result.unembeddedFonts,
               mixedSizes: result.mixedSizes,
@@ -3249,40 +3336,84 @@
               desc: `Read locally from ${pdf.fileName}.${driftNote}`
             });
 
+            if (pdf.bothTrimAndArtBox) {
+              items.push({
+                type: "warn",
+                tag: "WARN",
+                title: "PDF/X Violation: Both TrimBox and ArtBox Defined",
+                desc: "PDF/X requires each page to define either TrimBox or ArtBox, never both. Remove ArtBox before print submission."
+              });
+            }
+
             if (pdf.trimWIn !== null && pdf.trimHIn !== null) {
               const srcLabel = pdf.trimBoxSource || "MediaBox";
-              const noBleedMatch = Math.abs(pdf.trimWIn - g.trimW) <= 0.03 && Math.abs(pdf.trimHIn - g.trimH) <= 0.03;
-              const fullBleedMatch = pdf.trimBoxSource !== "TrimBox" && Math.abs(pdf.trimWIn - (g.trimW + 0.125)) <= 0.03 && Math.abs(pdf.trimHIn - (g.trimH + 0.25)) <= 0.03;
-              const symmetricBleed = pdf.trimBoxSource !== "TrimBox" && Math.abs(pdf.trimWIn - (g.trimW + 0.25)) <= 0.03 && Math.abs(pdf.trimHIn - (g.trimH + 0.25)) <= 0.03;
-              if (symmetricBleed) {
+              if (pdf.symmetricTrimBoxBleed) {
                 items.push({
                   type: "warn",
                   tag: "WARN",
-                  title: `Symmetric Bleed Detected (${pdf.trimWIn.toFixed(2)}" × ${pdf.trimHIn.toFixed(2)}")`,
-                  desc: `This interior has 0.125" bleed on all four sides, including the spine edge. KDP full-bleed interiors bleed only on the three non-spine edges: ${g.trimW.toFixed(2)}" → ${(g.trimW + 0.125).toFixed(3)}" wide, ${(g.trimH + 0.25).toFixed(2)}" tall. Remove the spine-edge bleed.`
+                  title: `Symmetric Bleed Detected (${pdf.pageWIn.toFixed(2)}" × ${pdf.pageHIn.toFixed(2)}")`,
+                  desc: `TrimBox offsets show 0.125" bleed on all four sides, including the spine edge. KDP full-bleed interiors bleed only on the three non-spine edges (0" inside, 0.125" outside/top/bottom). Remove spine-edge bleed.`
                 });
-              } else if (noBleedMatch || fullBleedMatch) {
-                let trimDesc;
-                if (pdf.trimBoxSource === "TrimBox") {
-                  trimDesc = `Matches selected ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}" cover trim (read from PDF TrimBox).`;
-                } else if (fullBleedMatch) {
-                  trimDesc = `Matches ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}" with KDP full-bleed allowance (+0.125" W, +0.25" H via MediaBox).`;
+              } else if (pdf.trimBoxMode === "kdp-trimbox") {
+                const kdpTrimMatch = Math.abs(pdf.trimWIn - g.trimW) <= 0.03 && Math.abs(pdf.trimHIn - g.trimH) <= 0.03;
+                if (kdpTrimMatch) {
+                  items.push({
+                    type: "pass",
+                    tag: "PASS",
+                    title: `Interior Trim Matches (${pdf.trimWIn.toFixed(2)}" × ${pdf.trimHIn.toFixed(2)}")`,
+                    desc: `Matches selected ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}" cover trim via KDP-pattern TrimBox (0" spine, 0.125" outside/top/bottom).`
+                  });
                 } else {
-                  trimDesc = `Matches selected ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}" cover trim (no bleed, via MediaBox).`;
+                  items.push({
+                    type: "warn",
+                    tag: "WARN",
+                    title: `Interior Trim Mismatch (${pdf.trimWIn.toFixed(2)}" × ${pdf.trimHIn.toFixed(2)}" via TrimBox)`,
+                    desc: `Cover is set to ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}". Update Trim Size so wrap dimensions match KDP interior.`
+                  });
                 }
-                items.push({
-                  type: "pass",
-                  tag: "PASS",
-                  title: `Interior Trim Matches (${pdf.trimWIn.toFixed(2)}" × ${pdf.trimHIn.toFixed(2)}")`,
-                  desc: trimDesc
-                });
               } else {
-                items.push({
-                  type: "warn",
-                  tag: "WARN",
-                  title: `Interior Trim Mismatch (${pdf.trimWIn.toFixed(2)}" × ${pdf.trimHIn.toFixed(2)}" via ${srcLabel})`,
-                  desc: `Cover is set to ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}". Update Trim Size so wrap dimensions match KDP interior.`
-                });
+                // Rule 2: Explicit bleed setting (never infer trim size from page dimensions alone)
+                const isBleed = state.interiorBleed === "bleed";
+                const effW = isBleed ? (pdf.pageWIn - 0.125) : pdf.pageWIn;
+                const effH = isBleed ? (pdf.pageHIn - 0.25) : pdf.pageHIn;
+                const exactMatch = Math.abs(effW - g.trimW) <= 0.03 && Math.abs(effH - g.trimH) <= 0.03;
+                const looksLikeFullBleed = !isBleed && Math.abs(pdf.pageWIn - (g.trimW + 0.125)) <= 0.03 && Math.abs(pdf.pageHIn - (g.trimH + 0.25)) <= 0.03;
+                const looksLikeSymmetric = Math.abs(pdf.pageWIn - (g.trimW + 0.25)) <= 0.03 && Math.abs(pdf.pageHIn - (g.trimH + 0.25)) <= 0.03;
+                const boxNote = pdf.trimBoxMode === "trim-equals-media"
+                  ? "TrimBox equals MediaBox (carries no trim info)"
+                  : `read via ${srcLabel}`;
+
+                if (looksLikeSymmetric) {
+                  items.push({
+                    type: "warn",
+                    tag: "WARN",
+                    title: `Symmetric Bleed Suspected (${pdf.pageWIn.toFixed(2)}" × ${pdf.pageHIn.toFixed(2)}")`,
+                    desc: `Page size is +0.25" W × +0.25" H over ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}". KDP full-bleed interiors add +0.125" width (outside edge only, 0" at spine) and +0.25" height.`
+                  });
+                } else if (exactMatch) {
+                  items.push({
+                    type: "pass",
+                    tag: "PASS",
+                    title: `Interior Trim Matches (${effW.toFixed(2)}" × ${effH.toFixed(2)}")`,
+                    desc: isBleed
+                      ? `Matches ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}" with explicit Full Bleed (${pdf.pageWIn.toFixed(3)}" × ${pdf.pageHIn.toFixed(2)}" page, ${boxNote}).`
+                      : `Matches ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}" with explicit No Bleed (${boxNote}).`
+                  });
+                } else if (looksLikeFullBleed) {
+                  items.push({
+                    type: "warn",
+                    tag: "WARN",
+                    title: `Bleed Setting Check (${pdf.pageWIn.toFixed(3)}" × ${pdf.pageHIn.toFixed(2)}" Page)`,
+                    desc: `Interior Bleed is set to No Bleed (${boxNote}). A ${pdf.pageWIn.toFixed(3)}" × ${pdf.pageHIn.toFixed(2)}" page can be a ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}" book with Full Bleed or a custom no-bleed trim. Switch Interior Bleed to Full Bleed if this manuscript bleeds.`
+                  });
+                } else {
+                  items.push({
+                    type: "warn",
+                    tag: "WARN",
+                    title: `Interior Trim Mismatch (${effW.toFixed(2)}" × ${effH.toFixed(2)}" ${isBleed ? "after bleed" : "no bleed"})`,
+                    desc: `Cover is set to ${g.trimW.toFixed(2)}" × ${g.trimH.toFixed(2)}" (${boxNote}). Update Trim Size or Interior Bleed setting so wrap matches interior.`
+                  });
+                }
               }
             }
 
