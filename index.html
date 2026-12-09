@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KDP Pre-Flight Inspector — Free Browser-Local Cover, PDF, EPUB 3 EAA &amp; Keyword QA</title>
-  <meta name="description" content="100% browser-local Amazon KDP pre-flight tool: exact Paperback &amp; Hardcover spine/wrap math, interior PDF TrimBox &amp; font audit, EPUB 3 EU EAA accessibility &amp; $0.15/MB delivery fee check, and 50-byte UTF-8 keyword linter." />
+  <link rel="icon" href="data:," />
+  <title>KDP Pre-Flight Inspector — Cover, PDF, EPUB 3 EAA, Keywords &amp; Royalty Calculator</title>
+  <meta name="description" content="100% browser-local Amazon KDP pre-flight studio: Paperback &amp; Hardcover spine math, interior PDF TrimBox &amp; font audit, EPUB 3 EU EAA &amp; $0.15/MB audit, 50-byte keyword linter, and 50% vs 60% print royalty &amp; ACoS calculator." />
   <link rel="canonical" href="https://velvetjourneys.github.io/kdp-preflight-inspector/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://velvetjourneys.github.io/kdp-preflight-inspector/" />
-  <meta property="og:title" content="KDP Pre-Flight Inspector — Free &amp; Open-Source Print, PDF &amp; EPUB 3 QA" />
-  <meta property="og:description" content="100% browser-local Amazon KDP cover/spine calculator, interior PDF TrimBox &amp; font audit, EPUB 3 EU EAA &amp; $0.15/MB royalty audit, and 50-byte UTF-8 keyword linter. Zero uploads." />
+  <meta property="og:title" content="KDP Pre-Flight Inspector v1.4 — Free Print, PDF, EPUB 3 &amp; Royalty QA" />
+  <meta property="og:description" content="100% browser-local Amazon KDP cover/spine calculator, interior PDF font audit, EPUB 3 EU EAA &amp; $0.15/MB audit, 50-byte keyword linter, and 50% vs 60% print royalty &amp; ACoS simulator." />
   <meta property="og:image" content="https://velvetjourneys.github.io/kdp-preflight-inspector/assets/og-preview-1200x630.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="KDP Pre-Flight Inspector — Free &amp; Open-Source Print, PDF &amp; EPUB 3 QA" />
-  <meta name="twitter:description" content="100% browser-local Amazon KDP cover/spine calculator, interior PDF font audit, EPUB 3 EU EAA accessibility &amp; $0.15/MB fee check, and 50-byte UTF-8 keyword linter." />
+  <meta name="twitter:title" content="KDP Pre-Flight Inspector v1.4 — Free Print, PDF, EPUB 3 &amp; Royalty QA" />
+  <meta name="twitter:description" content="100% browser-local Amazon KDP cover/spine calculator, interior PDF font audit, EPUB 3 EU EAA &amp; $0.15/MB audit, 50-byte keyword linter, and print royalty &amp; ACoS calculator." />
   <meta name="twitter:image" content="https://velvetjourneys.github.io/kdp-preflight-inspector/assets/og-preview-1200x630.jpg" />
   <script type="application/ld+json">
   {
@@ -36,7 +37,8 @@
           "Browser-local interior PDF page count sync, TrimBox/MediaBox check, and embedded font audit",
           "Safe-zone and ISBN barcode clear-zone overlay inspector",
           "50-byte UTF-8 KDP keyword linter and sanctioned HTML audit",
-          "Browser-local EPUB 3 EU European Accessibility Act (EAA) checker and KDP $0.15/MB delivery fee calculator"
+          "Browser-local EPUB 3 EU European Accessibility Act (EAA) checker and KDP $0.15/MB delivery fee calculator",
+          "Interactive KDP Print Royalty Cliff (50% vs 60%), break-even ACoS, and Amazon Ads CPC calculator"
         ],
         "publisher": {
           "@type": "Organization",
@@ -118,28 +120,71 @@
   </script>
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0F1215;
       --surface: #171B20;
       --surface-2: #1E242B;
+      --canvas-bg: #090B0D;
+      --table-bg: #0B0E11;
       --border: #2A323C;
       --border-strong: #394452;
       --text: #EEF2F6;
       --muted: #9AA6B4;
       --dim: #6C7886;
       --gold: #D6B26E;
+      --gold-hover: #E2C384;
       --gold-soft: rgba(214, 178, 110, 0.14);
       --gold-border: rgba(214, 178, 110, 0.35);
+      --btn-primary-fg: #0F1215;
       --pass: #34D399;
       --pass-bg: rgba(52, 211, 153, 0.12);
+      --pass-border: rgba(52, 211, 153, 0.32);
       --warn: #FBBF24;
       --warn-bg: rgba(251, 191, 36, 0.12);
+      --warn-border: rgba(251, 191, 36, 0.32);
       --fail: #F87171;
       --fail-bg: rgba(248, 113, 113, 0.12);
+      --fail-border: rgba(248, 113, 113, 0.32);
+      --info-blue: #38BDF8;
+      --fix-cta-bg: linear-gradient(135deg, rgba(214, 178, 110, 0.09), rgba(23, 27, 32, 0.96));
+      --canvas-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
       --radius: 12px;
       --radius-sm: 8px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
       --font-serif: Georgia, "Times New Roman", serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #F5F3EE;
+      --surface: #FFFFFF;
+      --surface-2: #ECE7DC;
+      --canvas-bg: #E6E0D4;
+      --table-bg: #FFFFFF;
+      --border: #D9D2C5;
+      --border-strong: #BDB4A3;
+      --text: #14191F;
+      --muted: #4A5563;
+      --dim: #6B7785;
+      --gold: #9A6F22;
+      --gold-hover: #835C18;
+      --gold-soft: rgba(154, 111, 34, 0.11);
+      --gold-border: rgba(154, 111, 34, 0.38);
+      --btn-primary-fg: #FFFFFF;
+      --pass: #0E855C;
+      --pass-bg: rgba(14, 133, 92, 0.11);
+      --pass-border: rgba(14, 133, 92, 0.32);
+      --warn: #B45309;
+      --warn-bg: rgba(180, 83, 9, 0.11);
+      --warn-border: rgba(180, 83, 9, 0.32);
+      --fail: #C81E1E;
+      --fail-bg: rgba(200, 30, 30, 0.10);
+      --fail-border: rgba(200, 30, 30, 0.30);
+      --info-blue: #0284C7;
+      --fix-cta-bg: linear-gradient(135deg, rgba(154, 111, 34, 0.09), rgba(255, 255, 255, 0.98));
+      --canvas-shadow: 0 10px 26px rgba(20, 25, 31, 0.14);
     }
 
     * { box-sizing: border-box; }
@@ -152,6 +197,7 @@
       font-size: 14px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
     }
 
     .tabular { font-variant-numeric: tabular-nums; }
@@ -245,13 +291,15 @@
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 120ms var(--ease-out);
     }
 
     .tab-btn:hover {
       border-color: var(--border-strong);
       color: var(--text);
     }
+
+    .tab-btn:active { transform: scale(0.98); }
 
     .tab-btn.active {
       background: var(--gold-soft);
@@ -422,7 +470,7 @@
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 120ms var(--ease-out);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -434,16 +482,18 @@
       color: var(--gold);
     }
 
+    .btn:active { transform: scale(0.97); }
+
     .btn-primary {
       background: var(--gold);
       border-color: var(--gold);
-      color: #0F1215;
+      color: var(--btn-primary-fg);
     }
 
     .btn-primary:hover {
-      background: #E2C384;
-      border-color: #E2C384;
-      color: #0F1215;
+      background: var(--gold-hover);
+      border-color: var(--gold-hover);
+      color: var(--btn-primary-fg);
     }
 
     /* Dropzone */
@@ -574,9 +624,9 @@
       margin-top: 2px;
     }
 
-    .tag-pass { background: var(--pass-bg); color: var(--pass); border: 1px solid rgba(52,211,153,0.3); }
-    .tag-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(251,191,36,0.3); }
-    .tag-fail { background: var(--fail-bg); color: var(--fail); border: 1px solid rgba(248,113,113,0.3); }
+    .tag-pass { background: var(--pass-bg); color: var(--pass); border: 1px solid var(--pass-border); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+    .tag-fail { background: var(--fail-bg); color: var(--fail); border: 1px solid var(--fail-border); }
     .tag-info { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold-border); }
 
     .badge-title {
@@ -590,6 +640,60 @@
       color: var(--muted);
       margin-top: 2px;
     }
+
+    /* EU AI Opt-Out (W3C TDMRep) */
+    .tdm-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .tdm-values {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+
+    .tdm-value-chip {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 7px 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .tdm-value-chip .k {
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--dim);
+      font-weight: 700;
+    }
+
+    .tdm-value-chip .v {
+      font-size: 12.5px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      word-break: break-all;
+    }
+
+    .tdm-value-chip .v a { color: var(--gold); }
+
+    .tdm-attribution {
+      font-size: 11.5px;
+      color: var(--dim);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    .tdm-attribution a { color: var(--gold); }
 
     /* Canvas Stage */
     .stage-panel {
@@ -629,7 +733,7 @@
     }
 
     .canvas-box {
-      background: #090B0D;
+      background: var(--canvas-bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 14px;
@@ -644,7 +748,7 @@
       height: auto;
       display: block;
       border-radius: 3px;
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+      box-shadow: var(--canvas-shadow);
     }
 
     .disclaimer {
@@ -712,7 +816,7 @@
 
     .fold-visible {
       color: var(--text);
-      background: rgba(214, 178, 110, 0.12);
+      background: var(--gold-soft);
       padding: 2px 4px;
       border-radius: 3px;
     }
@@ -727,7 +831,7 @@
       padding: 12px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--gold-border);
-      background: linear-gradient(135deg, rgba(214, 178, 110, 0.09), rgba(23, 27, 32, 0.96));
+      background: var(--fix-cta-bg);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -769,17 +873,19 @@
       padding: 7px 12px;
       border-radius: var(--radius-sm);
       background: var(--gold);
-      color: #111417;
+      color: var(--btn-primary-fg);
       font-size: 12px;
       font-weight: 700;
       text-decoration: none;
       white-space: nowrap;
+      transition: background-color 150ms var(--ease-out), transform 120ms var(--ease-out);
     }
 
     .btn-gold-sm:hover {
-      background: #E2C384;
+      background: var(--gold-hover);
       text-decoration: none;
     }
+    .btn-gold-sm:active { transform: scale(0.97); }
 
     .fix-cta-link {
       font-size: 12px;
@@ -909,7 +1015,7 @@
       overflow-x: auto;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      background: #0B0E11;
+      background: var(--table-bg);
     }
 
     .epub-table {
@@ -931,7 +1037,7 @@
 
     .epub-table td {
       padding: 8px 12px;
-      border-bottom: 1px solid rgba(42, 50, 60, 0.55);
+      border-bottom: 1px solid var(--border);
       color: var(--text);
       vertical-align: middle;
     }
@@ -976,8 +1082,240 @@
       gap: 14px;
     }
 
+    /* Theme Switcher Button */
+    .theme-toggle {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+    .theme-toggle:hover {
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+    .theme-toggle:active { transform: scale(0.96); }
+    .theme-toggle svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Tab 4: Royalty, Print Cliff & ACoS Instrument */
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .preset-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--dim);
+      margin-right: 4px;
+    }
+    .preset-chip {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+    .preset-chip:hover {
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+    .preset-chip:active { transform: scale(0.97); }
+    .preset-chip.active {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+
+    .calc-slider-group {
+      margin-bottom: 14px;
+    }
+    .calc-slider-group:last-child { margin-bottom: 0; }
+    .calc-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    input[type="range"].calc-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold) 0%, var(--gold) var(--pct, 50%), var(--border) var(--pct, 50%), var(--border) 100%);
+      outline: none;
+      cursor: pointer;
+      min-width: 0;
+    }
+    input[type="range"].calc-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--surface);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out);
+    }
+    input[type="range"].calc-slider::-webkit-slider-thumb:hover { transform: scale(1.12); }
+    input[type="range"].calc-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--surface);
+      cursor: pointer;
+    }
+    .calc-num-input {
+      width: 92px !important;
+      text-align: right;
+      font-family: var(--font-mono) !important;
+      font-weight: 600;
+      padding: 7px 9px !important;
+    }
+
+    .kpi-highlight {
+      border-color: var(--gold-border);
+      background: linear-gradient(180deg, var(--gold-soft), var(--surface) 75%);
+    }
+    .kpi-cliff {
+      border-color: var(--fail-border);
+      background: linear-gradient(180deg, var(--fail-bg), var(--surface) 75%);
+    }
+
+    .split-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .split-bar {
+      height: 18px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin: 10px 0 12px;
+    }
+    .split-seg {
+      height: 100%;
+      transition: width 220ms var(--ease-out);
+    }
+    .split-seg-net { background: var(--pass); }
+    .split-seg-print { background: var(--warn); }
+    .split-seg-amazon { background: var(--border-strong); }
+
+    .split-legend {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .split-legend { grid-template-columns: 1fr; }
+    }
+    .split-leg-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .split-leg-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .cliff-svg-wrap {
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .cliff-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 720px) {
+      .goal-grid { grid-template-columns: 1fr; }
+    }
+    .goal-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+    }
+    .goal-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+      font-weight: 700;
+    }
+    .goal-val {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .goal-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     .hidden { display: none !important; }
   </style>
+  <script>
+    try { if (localStorage.getItem("kdp_theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch (_) {}
+  </script>
 </head>
 <body>
   <div class="app-shell">
@@ -985,12 +1323,17 @@
       <div>
         <div class="brand-eyebrow">Velvet Studio Open-Source Print QA</div>
         <h1>KDP Pre-Flight Inspector</h1>
-        <p class="subtitle">Exact Paperback &amp; Hardcover wrap geometry, PDF TrimBox &amp; font audit, EPUB 3 EU EAA &amp; $0.15/MB audit, and 50-byte UTF-8 keyword linter.</p>
+        <p class="subtitle">Exact Paperback &amp; Hardcover wrap geometry, PDF TrimBox &amp; font audit, EPUB 3 EU EAA &amp; $0.15/MB audit, 50-byte keyword linter, and 50% vs 60% royalty calculator.</p>
       </div>
       <div class="pills">
         <span class="pill"><span class="pill-dot"></span>100% Local in Browser</span>
         <span class="pill">Zero File Uploads</span>
-        <span class="pill">v1.3.1 &middot; Free &amp; Open Source (MIT)</span>
+        <span class="pill">v1.4.0 &middot; Free &amp; Open Source (MIT)</span>
+        <button type="button" class="theme-toggle" id="btnThemeToggle" aria-pressed="false" title="Switch Light / Dark Mode">
+          <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span id="themeToggleLabel">Light</span>
+        </button>
       </div>
     </header>
 
@@ -998,6 +1341,7 @@
       <button class="tab-btn active" data-tab="cover" role="tab" id="tab-btn-cover" aria-selected="true" aria-controls="tab-cover" tabindex="0">1. Cover, Spine &amp; Safe-Zone Inspector</button>
       <button class="tab-btn" data-tab="metadata" role="tab" id="tab-btn-metadata" aria-selected="false" aria-controls="tab-metadata" tabindex="-1">2. 7-Keyword Byte Linter &amp; Description Audit</button>
       <button class="tab-btn" data-tab="epub" role="tab" id="tab-btn-epub" aria-selected="false" aria-controls="tab-epub" tabindex="-1">3. EPUB 3 / EU EAA &amp; $0.15/MB Audit</button>
+      <button class="tab-btn" data-tab="profit" role="tab" id="tab-btn-profit" aria-selected="false" aria-controls="tab-profit" tabindex="-1">4. Royalty, Print Cliff &amp; ACoS</button>
     </nav>
 
     <!-- TAB 1: COVER & SPINE INSPECTOR -->
@@ -1063,13 +1407,13 @@
 
           <div class="field" style="margin-bottom:0;">
             <label class="field-label" style="margin-bottom:6px;">
-              <span>Interior PDF Auto-Sync (v1.2)</span>
+              <span>Interior PDF Auto-Sync &amp; TDMRep</span>
               <button type="button" class="btn hidden" id="btnClearPdf" style="padding:2px 8px;font-size:10px;line-height:1.3;">Clear PDF</button>
             </label>
             <div class="dropzone" id="pdfDropzone" tabindex="0" role="button" aria-label="Upload interior PDF manuscript" style="margin-bottom:0;padding:12px;">
               <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" class="hidden" />
-              <div class="dropzone-title" id="pdfDropzoneTitle" style="font-size:12.5px;">Drop Interior PDF for Page &amp; Font Audit</div>
-              <div class="dropzone-sub" id="pdfDropzoneSub">Syncs page count, trim box &amp; embedded fonts locally</div>
+              <div class="dropzone-title" id="pdfDropzoneTitle" style="font-size:12.5px;">Drop Interior PDF (Geometry, Fonts &amp; W3C TDMRep)</div>
+              <div class="dropzone-sub" id="pdfDropzoneSub">Audits page count, trim box, embedded fonts &amp; EU AI opt-out locally</div>
             </div>
           </div>
 
@@ -1132,6 +1476,18 @@
 
           <div class="status-list" id="coverStatusList"></div>
           <div id="coverHelpBar" class="fix-cta hidden" role="region" aria-label="Print fix assistance"></div>
+
+          <section class="tdm-section hidden" id="pdfTdmSection" aria-label="EU AI Opt-Out (W3C TDMRep)">
+            <div class="panel-title">
+              <span>EU AI Opt-Out (W3C TDMRep) — Document XMP</span>
+            </div>
+            <div class="tdm-values" id="pdfTdmValues"></div>
+            <div class="status-list" id="pdfTdmStatusList" style="margin-bottom:0;"></div>
+            <p class="tdm-attribution">
+              TDMRep 7-check spec adapted from Sebastian Nafroth (3f8h.net). Need automated batch fixups or PDF/A extension schema workflows? Grab the free callas pdfToolbox profile &amp; 14 test files at
+              <a href="https://3f8h.net/en/tdmrep" target="_blank" rel="noopener noreferrer">3f8h.net/en/tdmrep</a>.
+            </p>
+          </section>
 
           <div class="stage-panel">
             <div class="stage-header">
@@ -1222,7 +1578,7 @@
       <div class="inspector-grid">
         <aside class="panel">
           <div class="panel-title">
-            <span>EPUB 3 &amp; EAA Inspector (v1.3.1)</span>
+            <span>EPUB 3, EU EAA &amp; TDMRep Inspector (v1.4.0)</span>
             <button class="btn hidden" id="btnClearEpub" type="button" style="padding:4px 9px;font-size:11px;white-space:nowrap;flex-shrink:0;">Clear EPUB</button>
           </div>
 
@@ -1314,6 +1670,226 @@
       </div>
     </section>
 
+    <!-- TAB 4: ROYALTY, PRINT CLIFF & ACOS CALCULATOR -->
+    <section id="tab-profit" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-profit">
+      <div class="preset-strip" id="profitPresets" aria-label="One-click pricing scenarios">
+        <span class="preset-label">Scenarios</span>
+        <button type="button" class="preset-chip active" data-preset="cliff">Cliff Trap ($9.98 vs $9.99)</button>
+        <button type="button" class="preset-chip" data-preset="cookbook">Solo Cookbook (88p &middot; $15.99)</button>
+        <button type="button" class="preset-chip" data-preset="nonfiction">Non-Fiction 240p ($16.99)</button>
+        <button type="button" class="preset-chip" data-preset="bloated">Heavy Photo eBook (12 MB @ $4.99)</button>
+      </div>
+
+      <div class="inspector-grid">
+        <aside class="panel">
+          <div class="panel-title">
+            <span>Unit Economics Inputs</span>
+            <button class="btn" id="btnSyncFromCover" type="button" style="padding:4px 9px;font-size:11px;white-space:nowrap;">Sync from Tab 1</button>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Marketplace</label>
+            <select id="profitMarket">
+              <option value="US">Amazon.com (US &mdash; $)</option>
+              <option value="UK">Amazon.co.uk (UK &mdash; &pound;)</option>
+              <option value="EU">Amazon EU (.de/.fr/.es/.it &mdash; &euro;)</option>
+              <option value="CA">Amazon.ca (Canada &mdash; CA$)</option>
+            </select>
+          </div>
+
+          <div class="row-2" style="margin-bottom:14px;">
+            <div class="field" style="margin-bottom:0;">
+              <label class="field-label">Print Format</label>
+              <div class="segmented" id="profitBindingToggle">
+                <button type="button" class="seg-btn active" data-pbinding="paperback">Paperback</button>
+                <button type="button" class="seg-btn" data-pbinding="hardcover">Hardcover</button>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label class="field-label">Trim Class</label>
+              <div class="segmented" id="profitTrimToggle">
+                <button type="button" class="seg-btn active" data-ptrim="regular">Regular</button>
+                <button type="button" class="seg-btn" data-ptrim="large">Large</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">
+              <span>Interior Ink &amp; Paper</span>
+              <span class="tabular" id="profitTrimHint" style="font-size:11px;color:var(--dim);">&le; 6.12&times;9&quot;</span>
+            </label>
+            <select id="profitInk">
+              <option value="bw">Black &amp; White (White / Cream)</option>
+              <option value="std_color">Standard Color (72+ pages PB)</option>
+              <option value="prem_color">Premium Color</option>
+            </select>
+          </div>
+
+          <div class="calc-slider-group">
+            <label class="field-label" for="profitPagesRange">
+              <span>Page Count</span>
+              <span class="tabular" id="profitPageRuleBadge" style="font-size:11px;color:var(--muted);">24&ndash;828</span>
+            </label>
+            <div class="calc-slider-row">
+              <input type="range" class="calc-slider" id="profitPagesRange" min="24" max="828" step="1" value="150" />
+              <input type="number" class="calc-num-input tabular" id="profitPages" min="24" max="828" step="1" value="150" />
+            </div>
+          </div>
+
+          <div class="calc-slider-group">
+            <label class="field-label" for="profitPrintPriceRange">
+              <span>Print List Price</span>
+              <span class="tabular" id="profitCliffHint" style="font-size:11px;color:var(--gold);">60% at $9.99+</span>
+            </label>
+            <div class="calc-slider-row">
+              <input type="range" class="calc-slider" id="profitPrintPriceRange" min="4.99" max="39.99" step="0.01" value="9.98" />
+              <input type="number" class="calc-num-input tabular" id="profitPrintPrice" min="1.00" max="250.00" step="0.01" value="9.98" />
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+          <div class="calc-slider-group">
+            <label class="field-label" for="profitEbookPriceRange">
+              <span>eBook List Price</span>
+              <span class="tabular" id="profitEbookTierHint" style="font-size:11px;color:var(--muted);">70%: $2.99&ndash;$12.99</span>
+            </label>
+            <div class="calc-slider-row">
+              <input type="range" class="calc-slider" id="profitEbookPriceRange" min="0.99" max="19.99" step="0.01" value="5.99" />
+              <input type="number" class="calc-num-input tabular" id="profitEbookPrice" min="0.99" max="199.99" step="0.01" value="5.99" />
+            </div>
+          </div>
+
+          <div class="calc-slider-group">
+            <label class="field-label" for="profitEpubMbRange">
+              <span>EPUB File Size (MB)</span>
+              <span class="tabular" id="profitDeliveryRateLabel" style="font-size:11px;color:var(--dim);">$0.15/MB</span>
+            </label>
+            <div class="calc-slider-row">
+              <input type="range" class="calc-slider" id="profitEpubMbRange" min="0.1" max="25" step="0.1" value="0.4" />
+              <input type="number" class="calc-num-input tabular" id="profitEpubMb" min="0.05" max="650" step="0.05" value="0.40" />
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+          <div class="row-2">
+            <div class="field" style="margin-bottom:0;">
+              <label class="field-label" for="profitGoal"><span>Monthly Goal</span></label>
+              <input type="number" class="tabular" id="profitGoal" min="50" max="50000" step="50" value="1000" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label class="field-label" for="profitCvr"><span>Ads CVR (%)</span></label>
+              <input type="number" class="tabular" id="profitCvr" min="1" max="50" step="0.5" value="12" />
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:14px;">
+            <button type="button" class="btn btn-primary" id="btnCopyProfit" style="flex:1;">Copy Profit Breakdown</button>
+          </div>
+        </aside>
+
+        <div>
+          <div class="metrics-grid">
+            <div class="metric-card kpi-highlight" id="kpiPrintCard">
+              <div class="metric-label">Net Print Royalty</div>
+              <div class="metric-val tabular" id="kpiPrintNet">&mdash;</div>
+              <div class="metric-sub tabular" id="kpiPrintSub">&mdash;</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Net eBook Royalty</div>
+              <div class="metric-val tabular" id="kpiEbookNet">&mdash;</div>
+              <div class="metric-sub tabular" id="kpiEbookSub">&mdash;</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Break-Even Ads</div>
+              <div class="metric-val tabular" id="kpiAcos">&mdash;</div>
+              <div class="metric-sub tabular" id="kpiCpc">&mdash;</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Goal Velocity</div>
+              <div class="metric-val tabular" id="kpiDailyUnits">&mdash;</div>
+              <div class="metric-sub tabular" id="kpiDailyMix">&mdash;</div>
+            </div>
+          </div>
+
+          <div class="split-panel">
+            <div class="stage-header" style="margin-bottom:6px;">
+              <div class="panel-title" style="margin:0;">Print Price Breakdown (Per Copy Sold)</div>
+              <span class="tabular" id="splitListPriceLabel" style="font-size:12px;color:var(--muted);">&mdash;</span>
+            </div>
+            <div class="split-bar" role="img" aria-label="Print list price revenue split">
+              <div class="split-seg split-seg-net" id="splitBarNet" style="width:33%;"></div>
+              <div class="split-seg split-seg-print" id="splitBarPrint" style="width:27%;"></div>
+              <div class="split-seg split-seg-amazon" id="splitBarAmazon" style="width:40%;"></div>
+            </div>
+            <div class="split-legend">
+              <div class="split-leg-item">
+                <span class="split-leg-left"><span class="swatch" style="background:var(--pass);"></span>Your Net Royalty</span>
+                <strong class="tabular" id="splitValNet">&mdash;</strong>
+              </div>
+              <div class="split-leg-item">
+                <span class="split-leg-left"><span class="swatch" style="background:var(--warn);"></span>KDP Print Cost</span>
+                <strong class="tabular" id="splitValPrint">&mdash;</strong>
+              </div>
+              <div class="split-leg-item">
+                <span class="split-leg-left"><span class="swatch" style="background:var(--border-strong);"></span>Amazon Share</span>
+                <strong class="tabular" id="splitValAmazon">&mdash;</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-list" id="profitStatusList" style="grid-template-columns:1fr;"></div>
+
+          <div id="profitHelpBar" class="fix-cta hidden" role="region" aria-label="Print and EPUB optimization help">
+            <div class="fix-cta-main">
+              <span class="badge-tag tag-warn" id="profitHelpTag">MARGIN</span>
+              <div>
+                <div class="fix-cta-text" id="profitHelpText">EPUB asset bloat or cover sizing issues reduce net royalty?</div>
+                <div class="fix-cta-sub">Cut KDP delivery fees &amp; fix print wrap geometry in 48h &mdash; zero retainers.</div>
+              </div>
+            </div>
+            <div class="fix-cta-actions">
+              <a class="btn-gold-sm" href="https://contra.com/abduraman_umerov/services?r=abduraman_umerov" target="_blank" rel="noopener noreferrer">Optimize Book Files ($150 &middot; 48h) &rarr;</a>
+              <a class="fix-cta-link" href="https://destinations.velvetjourneys.online/assets/docs/Velvet-Studio-Dossier-2026.pdf" target="_blank" rel="noopener noreferrer">3-Page Dossier (PDF)</a>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <div class="stage-header">
+              <div class="panel-title" style="margin:0;">50% vs 60% Print Royalty Cliff Curve</div>
+              <span class="tabular" id="cliffSvgSubtitle" style="font-size:11.5px;color:var(--muted);">Threshold jump at $9.99</span>
+            </div>
+            <div class="cliff-svg-wrap">
+              <svg id="cliffSvg" class="cliff-svg" viewBox="0 0 760 245" role="img" aria-label="Net print royalty curve showing 50 percent versus 60 percent cliff"></svg>
+            </div>
+
+            <div class="goal-grid">
+              <div class="goal-card">
+                <div class="goal-title">Print Only Target</div>
+                <div class="goal-val tabular" id="goalPrintCopies">&mdash;</div>
+                <div class="goal-sub" id="goalPrintSub">copies / month</div>
+              </div>
+              <div class="goal-card">
+                <div class="goal-title">eBook Only Target</div>
+                <div class="goal-val tabular" id="goalEbookCopies">&mdash;</div>
+                <div class="goal-sub" id="goalEbookSub">copies / month</div>
+              </div>
+              <div class="goal-card">
+                <div class="goal-title">60/40 Blended Mix</div>
+                <div class="goal-val tabular" id="goalMixCopies">&mdash;</div>
+                <div class="goal-sub" id="goalMixSub">60% digital / 40% print</div>
+              </div>
+            </div>
+            <p class="disclaimer">
+              US B&amp;W Paperback &amp; Hardcover schedules reflect Amazon KDP's post-June 10, 2025 <code>50%</code> (&le; $9.98) vs <code>60%</code> ($9.99+) print tier and July 7, 2026 <code>$2.99&ndash;$12.99</code> 70% eBook ceiling. UK/EU/CA and Color presets use KDP reference schedules&mdash;confirm final marketplace quotes in your KDP dashboard.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="faq-section" aria-label="KDP Pre-Flight Reference and FAQ">
       <h2 class="faq-title">KDP Pre-Flight Reference &amp; FAQ</h2>
       <div class="faq-grid">
@@ -1348,6 +1924,10 @@
         <details class="faq-item">
           <summary>How does KDP's $0.15/MB delivery fee affect 70% eBook royalties?</summary>
           <p>For US eBooks priced <code>$2.99–$12.99</code> on the 70% tier (expanded July 7, 2026), KDP deducts <code>$0.15/MB</code> before multiplying by <code>0.70</code>: <code>0.70 × (Price − Delivery Cost)</code>. Unoptimized images bloat file size and can even make the <code>35%</code> tier (zero delivery fee) pay more until assets are compressed.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why is pricing a US paperback at $9.98 a major royalty trap?</summary>
+          <p>Since June 10, 2025, Amazon KDP pays <code>50%</code> print royalties on US books priced at <code>$9.98</code> or below, and <code>60%</code> at <code>$9.99+</code> (thresholds: <code>&pound;7.99</code> UK, <code>CA$13.99</code> CA). Raising a 150-page paperback by just <code>$0.01</code> from <code>$9.98</code> to <code>$9.99</code> adds roughly <code>$1.00</code> pure profit per sale.</p>
         </details>
       </div>
     </section>
@@ -1743,6 +2323,165 @@
         return null;
       }
 
+      // --- W3C TDMRep (EU AI Opt-Out) — shared check engine & XMP parser ---
+      const TDM_NS = "http://www.w3.org/ns/tdmrep/";
+      const PDFAID_NS = "http://www.aiim.org/pdfa/ns/id/";
+      const PDFA_SCHEMA_NS = "http://www.aiim.org/pdfa/ns/schema#";
+
+      // Parse a raw document-XMP XML string into TDMRep-relevant fields.
+      function parseDocumentXmp(xmpText) {
+        const empty = {
+          xmpPresent: false,
+          parseError: false,
+          reservation: null,
+          policy: null,
+          pdfaPart: null,
+          hasTdmSchema: false,
+          tdmPresent: false
+        };
+        if (!xmpText) return empty;
+        let doc;
+        try {
+          doc = new DOMParser().parseFromString(xmpText, "application/xml");
+        } catch (_) {
+          return Object.assign({}, empty, { xmpPresent: true, parseError: true });
+        }
+        if (!doc || !doc.documentElement || doc.querySelector("parsererror")) {
+          return Object.assign({}, empty, { xmpPresent: true, parseError: true });
+        }
+
+        function firstTextByNS(ns, local) {
+          const els = doc.getElementsByTagNameNS(ns, local);
+          for (let i = 0; i < els.length; i++) {
+            const t = (els[i].textContent || "").trim();
+            if (t) return t;
+          }
+          return null;
+        }
+
+        const reservation = firstTextByNS(TDM_NS, "reservation");
+        const policy = firstTextByNS(TDM_NS, "policy");
+        const pdfaPart = firstTextByNS(PDFAID_NS, "part");
+
+        // RDF attribute form: <rdf:Description tdm:reservation="1" ...> (prefix may vary)
+        let attrReservation = null;
+        let attrPolicy = null;
+        let tdmPresent = false;
+        let hasTdmSchema = false;
+
+        const all = doc.getElementsByTagName("*");
+        for (let i = 0; i < all.length; i++) {
+          const el = all[i];
+          if (el.namespaceURI === TDM_NS) tdmPresent = true;
+          for (let a = 0; a < el.attributes.length; a++) {
+            const at = el.attributes[a];
+            if (at.namespaceURI === TDM_NS) tdmPresent = true;
+            if (at.namespaceURI === TDM_NS && at.localName === "reservation" && !attrReservation && at.value.trim()) attrReservation = at.value.trim();
+            if (at.namespaceURI === TDM_NS && at.localName === "policy" && !attrPolicy && at.value.trim()) attrPolicy = at.value.trim();
+          }
+        }
+
+        // PDF/A extension schema: any pdfaSchema:namespaceURI equal to the TDMRep namespace.
+        const nsUriEls = doc.getElementsByTagNameNS(PDFA_SCHEMA_NS, "namespaceURI");
+        for (let i = 0; i < nsUriEls.length; i++) {
+          if ((nsUriEls[i].textContent || "").trim() === TDM_NS) { hasTdmSchema = true; break; }
+        }
+
+        return {
+          xmpPresent: true,
+          parseError: false,
+          reservation: reservation || attrReservation,
+          policy: policy || attrPolicy,
+          pdfaPart,
+          hasTdmSchema,
+          tdmPresent: tdmPresent || Boolean(reservation || attrReservation || policy || attrPolicy)
+        };
+      }
+
+      // Run the TDMRep 7-check spec (PDF) or 5-check spec (EPUB). Returns an array of
+      // findings; an empty array means "clean" (0 errors, 0 warnings).
+      function runTdmRepChecks(res) {
+        const scope = res.scope === "epub" ? "epub" : "pdf";
+        const checks = [];
+
+        // Check 6 (PDF only): encrypted with metadata encrypted -> XMP unreadable for crawlers.
+        if (scope === "pdf" && res.encrypted && res.metadataEncrypted) {
+          checks.push({
+            check: 6,
+            severity: "error",
+            title: "Document Is Encrypted (Metadata Unreadable)",
+            desc: "The PDF carries an /Encrypt dictionary and metadata is encrypted (no /EncryptMetadata false), so AI crawlers may not be able to read the XMP opt-out."
+          });
+          return checks;
+        }
+
+        const r = (res.reservation === null || res.reservation === undefined) ? null : String(res.reservation).trim();
+        // Check 1: reservation missing
+        if (!r) {
+          checks.push({
+            check: 1,
+            severity: "error",
+            title: "tdm:reservation Missing",
+            desc: `${scope === "epub" ? "OPF <metadata>" : "Document XMP"} has no tdm:reservation. Add tdm:reservation = 1 (or 0) to declare the EU text-and-data-mining opt-out.`
+          });
+          return checks;
+        }
+
+        // Check 2: invalid value
+        if (r !== "0" && r !== "1") {
+          checks.push({
+            check: 2,
+            severity: "error",
+            title: "tdm:reservation Has Invalid Value",
+            desc: `Value "${r}" is neither "0" nor "1". Use exactly "1" (rights reserved) or "0" (rights not reserved).`
+          });
+          return checks;
+        }
+
+        // Check 3: reservation is 0
+        if (r === "0") {
+          checks.push({
+            check: 3,
+            severity: "warning",
+            title: "tdm:reservation Is 0 (Rights NOT Reserved)",
+            desc: "Rights are explicitly not reserved for text and data mining. Confirm this is intended before publishing."
+          });
+          return checks;
+        }
+
+        // reservation === "1"
+        const p = (res.policy === null || res.policy === undefined) ? null : String(res.policy).trim();
+        // Check 4: policy missing
+        if (!p) {
+          checks.push({
+            check: 4,
+            severity: "warning",
+            title: "tdm:policy Missing",
+            desc: "Reservation is 1 but no tdm:policy URL is given. Point crawlers at an ODRL/TDMRep policy file."
+          });
+        } else if (!/^https?:\/\//i.test(p)) {
+          // Check 5: policy is not an absolute URL
+          checks.push({
+            check: 5,
+            severity: "warning",
+            title: "tdm:policy Is Not an Absolute URL",
+            desc: `Value "${p}" does not start with http:// or https://. Use a fully-qualified absolute policy URL.`
+          });
+        }
+
+        // Check 7 (PDF only): PDF/A-1..3 without a TDMRep extension schema
+        if (scope === "pdf" && res.tdmPresent && (res.pdfaPart === "1" || res.pdfaPart === "2" || res.pdfaPart === "3") && !res.hasTdmSchema) {
+          checks.push({
+            check: 7,
+            severity: "error",
+            title: `PDF/A-${res.pdfaPart} Without TDMRep Extension Schema`,
+            desc: "tdm:* values are present in a PDF/A-1..3 file but the XMP lacks a pdfaExtension:schemas entry declaring http://www.w3.org/ns/tdmrep/. Add the extension schema or convert to PDF/A-4."
+          });
+        }
+
+        return checks;
+      }
+
       function parseInteriorPdf(arrayBuffer) {
         return Promise.resolve().then(() => {
         const bytes = new Uint8Array(arrayBuffer);
@@ -1755,9 +2494,9 @@
           throw new Error("File does not start with a %PDF- header.");
         }
         // Detect encryption from the trailer region only (avoids false positives from content text).
-        if (findAscii(bytes, "/Encrypt", Math.max(0, totalBytes - 8192)) !== -1) {
-          throw new Error("This PDF is encrypted (password-protected). KDP requires an unencrypted PDF — remove the password before uploading.");
-        }
+        // We no longer hard-abort here: the page tree / font structure is usually still readable, and the
+        // TDMRep engine needs the encryption flag to fire Check 6 instead of masking it as Check 1.
+        const encrypted = findAscii(bytes, "/Encrypt", Math.max(0, totalBytes - 8192)) !== -1;
 
         const structuralChunks = [];
         const chunkMap = [];
@@ -1783,6 +2522,7 @@
 
         const objStmJobs = [];
         const streamLengths = new Map();
+        const streamRecords = [];
         let pos = 0;
 
         while (pos < totalBytes) {
@@ -1804,8 +2544,6 @@
           }
 
           pushStructChunk(pos, dataStart);
-          const endIdx = findAscii(bytes, "endstream", dataStart);
-          if (endIdx === -1) { pos = dataStart; break; }
 
           const hintStart = Math.max(0, sIdx - 1200);
           const rawHint = decoder.decode(bytes.subarray(hintStart, sIdx));
@@ -1813,11 +2551,30 @@
           const lastOwner = owners.length ? owners[owners.length - 1] : null;
           const ownerId = lastOwner ? lastOwner[1] : null;
           const dictHint = lastOwner ? rawHint.slice(lastOwner.index) : rawHint;
+
+          // Resolve the true stream boundary. Prefer the declared /Length (direct)
+          // so nested "stream"/"endstream" inside embedded PDFs or images cannot
+          // corrupt the boundary. Fall back to a literal scan when the length is
+          // indirect or does not line up with a nearby "endstream".
+          let endIdx = findAscii(bytes, "endstream", dataStart);
+          const lenMatch = dictHint.match(/\/Length\s+(\d+)(?!\s+\d+\s+R)/);
+          if (lenMatch) {
+            const len = parseInt(lenMatch[1], 10);
+            const nearFrom = Math.max(dataStart, dataStart + len - 2);
+            const nearby = findAscii(bytes, "endstream", nearFrom);
+            if (nearby !== -1 && nearby <= dataStart + len + 4) endIdx = nearby;
+          }
+          if (endIdx === -1) { pos = dataStart; break; }
+
           if (ownerId) streamLengths.set(ownerId, Math.max(0, endIdx - dataStart));
 
+          let streamEnd = endIdx;
+          while (streamEnd > dataStart && (bytes[streamEnd - 1] === 0x0a || bytes[streamEnd - 1] === 0x0d)) streamEnd--;
+          if (ownerId) {
+            streamRecords.push({ ownerId, dictHint, raw: bytes.subarray(dataStart, streamEnd) });
+          }
+
           if (/\/Type\s*\/ObjStm\b/.test(dictHint)) {
-            let streamEnd = endIdx;
-            while (streamEnd > dataStart && (bytes[streamEnd - 1] === 0x0a || bytes[streamEnd - 1] === 0x0d)) streamEnd--;
             let decodeParams = null;
             const dpMatch = dictHint.match(/\/DecodeParms\s*(<<[^>]*>>)/);
             if (dpMatch) {
@@ -1852,7 +2609,7 @@
           chain = chain.then(() => processOneObjStm(job, objects, objectOffsets, decoder)).then((n) => { skippedObjStm += n; });
         }
 
-        return chain.then(() => {
+        return chain.then(async () => {
         // Indirect-reference resolvers (B1/B2/B6)
         function parseBoxArray(s) {
           const mm = String(s).match(/^\s*\[\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*\]/);
@@ -1999,6 +2756,49 @@
           }
         }
 
+        // --- W3C TDMRep: document XMP only (Catalog -> /Metadata), never image/embedded XMP ---
+        let metadataEncrypted = encrypted;
+        if (encrypted && /\/EncryptMetadata\s+false\b/.test(structuralText)) metadataEncrypted = false;
+
+        let xmpText = null;
+        let xmpFound = false;
+        if (!metadataEncrypted) {
+          let catalogBody = null;
+          for (const [, body] of objects) {
+            if (/\/Type\s*\/Catalog\b/.test(body)) { catalogBody = body; break; }
+          }
+          const metaRef = catalogBody ? catalogBody.match(/\/Metadata\s+(\d+)\s+\d+\s+R/) : null;
+          if (metaRef) {
+            for (let i = 0; i < streamRecords.length; i++) {
+              const rec = streamRecords[i];
+              if (rec.ownerId !== metaRef[1]) continue;
+              xmpFound = true;
+              let raw = rec.raw;
+              if (/\/Filter[\s\S]*\/FlateDecode\b/.test(rec.dictHint)) {
+                const inflated = await inflateDeflateBytes(raw);
+                if (inflated && inflated.length > 0) raw = inflated;
+              }
+              try { xmpText = new TextDecoder("utf-8").decode(raw); } catch (_) { xmpText = null; }
+              break;
+            }
+          }
+        }
+
+        const tdmParsed = parseDocumentXmp(xmpText);
+        const tdm = {
+          scope: "pdf",
+          encrypted,
+          metadataEncrypted,
+          xmpFound,
+          reservation: tdmParsed.reservation,
+          policy: tdmParsed.policy,
+          pdfaPart: tdmParsed.pdfaPart,
+          hasTdmSchema: tdmParsed.hasTdmSchema,
+          tdmPresent: tdmParsed.tdmPresent,
+          parseError: tdmParsed.parseError,
+          checks: runTdmRepChecks(Object.assign({ scope: "pdf" }, tdmParsed, { encrypted, metadataEncrypted }))
+        };
+
         return {
           pages,
           trimWIn,
@@ -2009,7 +2809,10 @@
           embeddedFonts: Array.from(new Set(embeddedFonts)),
           unembeddedFonts: Array.from(unembeddedSet),
           skippedObjStm,
-          largePdf
+          largePdf,
+          encrypted,
+          metadataEncrypted,
+          tdm
         };
         });
       });
@@ -2076,7 +2879,10 @@
               embeddedCount: result.embeddedFonts.length,
               unembeddedFonts: result.unembeddedFonts,
               mixedSizes: result.mixedSizes,
-              skippedObjStm: result.skippedObjStm
+              skippedObjStm: result.skippedObjStm,
+              encrypted: result.encrypted,
+              metadataEncrypted: result.metadataEncrypted,
+              tdm: result.tdm
             };
 
             state.pages = result.pages;
@@ -2091,6 +2897,7 @@
             pdfDropzoneTitle.textContent = file.name;
             pdfDropzoneSub.textContent = `${result.pages}p · ${trimStr} · ${fontStr}`;
             renderCoverInspector();
+            renderPdfTdm(result.tdm);
           })
           .catch((err) => {
             if (seq !== pdfParseSeq) return;
@@ -2101,6 +2908,7 @@
             btnClearPdf.classList.remove("hidden");
             pdfDropzoneTitle.textContent = file.name;
             pdfDropzoneSub.textContent = state.interiorPdf.error;
+            hidePdfTdm();
             renderCoverInspector();
           });
       }
@@ -2110,9 +2918,68 @@
         state.interiorPdf = null;
         pdfFileInput.value = "";
         btnClearPdf.classList.add("hidden");
-        pdfDropzoneTitle.textContent = "Drop Interior PDF for Page & Font Audit";
-        pdfDropzoneSub.textContent = "Syncs page count, trim box & embedded fonts locally";
+        pdfDropzoneTitle.textContent = "Drop Interior PDF (Geometry, Fonts & W3C TDMRep)";
+        pdfDropzoneSub.textContent = "Audits page count, trim box, embedded fonts & EU AI opt-out locally";
+        hidePdfTdm();
         renderCoverInspector();
+      }
+
+      function tdmChip(key, value, isLink) {
+        let body;
+        if (isLink && /^https?:\/\//i.test(String(value))) {
+          body = `<a href="${escHtml(value)}" target="_blank" rel="noopener noreferrer">${escHtml(value)}</a>`;
+        } else {
+          body = escHtml(value);
+        }
+        return `<div class="tdm-value-chip"><span class="k">${escHtml(key)}</span><span class="v">${body}</span></div>`;
+      }
+
+      function hidePdfTdm() {
+        const sec = document.getElementById("pdfTdmSection");
+        if (sec) { sec.classList.add("hidden"); sec.removeAttribute("data-tdm-result"); }
+      }
+
+      function renderPdfTdm(tdm) {
+        const sec = document.getElementById("pdfTdmSection");
+        const valuesEl = document.getElementById("pdfTdmValues");
+        const statusEl = document.getElementById("pdfTdmStatusList");
+        if (!sec || !valuesEl || !statusEl) return;
+        if (!tdm) { hidePdfTdm(); return; }
+
+        sec.classList.remove("hidden");
+        const checks = tdm.checks || [];
+        const resultKey = checks.length === 0 ? "clean" : "check:" + checks[0].check;
+        sec.setAttribute("data-tdm-result", resultKey);
+
+        const chips = [];
+        chips.push(tdmChip("reservation", (tdm.reservation === null || tdm.reservation === undefined) ? "missing" : tdm.reservation, false));
+        chips.push(tdmChip("policy", (tdm.policy === null || tdm.policy === undefined) ? "missing" : tdm.policy, true));
+        chips.push(tdmChip("PDF/A", tdm.pdfaPart ? `PDF/A-${tdm.pdfaPart}` : "none", false));
+        const isPdfa123 = tdm.pdfaPart === "1" || tdm.pdfaPart === "2" || tdm.pdfaPart === "3";
+        const schemaLabel = tdm.hasTdmSchema ? "declared" : (tdm.tdmPresent && isPdfa123 ? "missing" : "n/a");
+        chips.push(tdmChip("extension schema", schemaLabel, false));
+        if (tdm.encrypted) chips.push(tdmChip("encryption", tdm.metadataEncrypted ? "metadata encrypted" : "metadata not encrypted", false));
+        valuesEl.innerHTML = chips.join("");
+
+        if (checks.length === 0) {
+          statusEl.innerHTML = `
+            <div class="badge-card">
+              <span class="badge-tag tag-pass">PASS</span>
+              <div>
+                <div class="badge-title">TDMRep Compliant (0 errors, 0 warnings)</div>
+                <div class="badge-desc">Document XMP declares a valid tdm:reservation and, where required, an absolute tdm:policy URL and PDF/A extension schema.</div>
+              </div>
+            </div>`;
+        } else {
+          statusEl.innerHTML = checks.map((c) => `
+            <div class="badge-card">
+              <span class="badge-tag ${c.severity === "error" ? "tag-fail" : "tag-warn"}">${c.severity === "error" ? "FAIL" : "WARN"}</span>
+              <div>
+                <div class="badge-title">Check ${c.check} — ${escHtml(c.title)}</div>
+                <div class="badge-desc">${escHtml(c.desc)}</div>
+              </div>
+            </div>`).join("");
+        }
       }
 
       pdfDropzone.addEventListener("click", () => pdfFileInput.click());
@@ -2363,6 +3230,16 @@
               desc: pdf.error
             });
           } else {
+            if (pdf.encrypted) {
+              items.push({
+                type: "warn",
+                tag: "WARN",
+                title: "Interior PDF Is Encrypted",
+                desc: pdf.metadataEncrypted
+                  ? "PDF metadata is encrypted, so AI crawlers cannot read the XMP opt-out (see TDMRep Check 6 below)."
+                  : "PDF uses /Encrypt but metadata is not encrypted (EncryptMetadata false)."
+              });
+            }
             const drifted = pdf.previousPages !== pdf.pages;
             const driftNote = drifted ? ` Updated from ${pdf.previousPages}p to ${pdf.pages}p.` : "";
             items.push({
@@ -3456,6 +4333,25 @@
           if (rel.split(/\s+/).includes("dcterms:conformsto")) eaaRecommended.conformsTo = true;
         });
 
+        // W3C TDMRep (EU AI Opt-Out) in OPF metadata
+        let tdmReservation = null;
+        let tdmPolicy = null;
+        const pkgPrefix = pkgEl ? (pkgEl.getAttribute("prefix") || "") : "";
+        const tdmPrefixDeclared = /\btdm:\s*http:\/\/www\.w3\.org\/ns\/tdmrep\//i.test(pkgPrefix);
+        getChildrenByLocalName(opfDoc, "meta").forEach((m) => {
+          const prop = (m.getAttribute("property") || m.getAttribute("name") || "").trim();
+          const val = (m.getAttribute("content") || m.textContent || "").trim();
+          if (prop === "tdm:reservation" && !tdmReservation) tdmReservation = val;
+          if (prop === "tdm:policy" && !tdmPolicy) tdmPolicy = val;
+        });
+        const tdm = {
+          scope: "epub",
+          prefixDeclared: tdmPrefixDeclared,
+          reservation: tdmReservation,
+          policy: tdmPolicy,
+          checks: runTdmRepChecks({ scope: "epub", reservation: tdmReservation, policy: tdmPolicy })
+        };
+
         const opfDir = opfEntry.name.includes("/") ? opfEntry.name.slice(0, opfEntry.name.lastIndexOf("/")) : "";
         const manifestById = new Map();
         let navItem = null;
@@ -3629,7 +4525,8 @@
           headingSkipCount,
           missingAltFiles,
           headingSkipExamples,
-          topAssets
+          topAssets,
+          tdm
         };
       }
 
@@ -3860,6 +4757,36 @@
           });
         }
 
+        // 8. W3C TDMRep (EU AI Opt-Out) — EPUB 3 OPF checks 1–5
+        if (res.tdm) {
+          const tdmChecks = res.tdm.checks || [];
+          if (tdmChecks.length === 0) {
+            items.push({
+              type: "pass",
+              tag: "PASS",
+              title: "EU AI Opt-Out (W3C TDMRep) Declared Correctly",
+              desc: `OPF metadata sets tdm:reservation="1" with an absolute tdm:policy URL${res.tdm.prefixDeclared ? "" : " (note: no tdm: prefix declared on <package>)"}.`
+            });
+          } else {
+            tdmChecks.forEach((c) => {
+              items.push({
+                type: c.severity === "error" ? "fail" : "warn",
+                tag: c.severity === "error" ? "FAIL" : "WARN",
+                title: `TDMRep Check ${c.check} — ${c.title}`,
+                desc: c.desc
+              });
+            });
+          }
+          if (!res.tdm.prefixDeclared) {
+            items.push({
+              type: "info",
+              tag: "INFO",
+              title: "Missing tdm: Prefix on <package>",
+              desc: 'Declare the TDMRep namespace on the <package> element via prefix="tdm: http://www.w3.org/ns/tdmrep/" for strict EPUB 3 validation.'
+            });
+          }
+        }
+
         // Compute EAA Readiness score across core EAA checks (version, nav, 4 mandatory schema tags, alt text, lang/headings)
         const eaaChecksPassed = [
           res.majorVer >= 3,
@@ -3988,47 +4915,777 @@
         if (!epubAuditState || epubAuditState.error) return;
         const econ = computeEpubRoyalty(epubAuditState.totalBytes, epubListPriceInput.value);
         const lines = [
-          `KDP Pre-Flight Inspector v1.3.1 — EPUB Audit`,
+          `KDP Pre-Flight Inspector v1.4.0 — EPUB Audit`,
           `File: ${epubAuditState.fileName} (${formatBytesHuman(epubAuditState.totalBytes)})`,
           `Title: ${epubAuditState.title} | Version: EPUB ${epubAuditState.epubVersion} | Lang: ${epubAuditState.lang || "missing"}`,
           `Nav TOC: ${epubAuditState.hasValidNavToc ? "PASS" : "MISSING"} | Missing Alt: ${epubAuditState.missingAltCount}/${epubAuditState.totalImgs} | Heading Skips: ${epubAuditState.headingSkipCount}`,
           `Schema EAA Meta (4 mandatory): accessMode=${epubAuditState.eaaMeta.accessMode}, accessModeSufficient=${epubAuditState.eaaMeta.accessModeSufficient}, feature=${epubAuditState.eaaMeta.accessibilityFeature}, hazard=${epubAuditState.eaaMeta.accessibilityHazard}`,
           `KDP $0.15/MB Fee: ~$${econ.deliveryFee.toFixed(2)} | Est Net Royalty @ $${econ.price.toFixed(2)}: ${econ.eligible70 ? "$" + econ.royalty70.toFixed(2) + " (70%)" : "$" + econ.royalty35.toFixed(2) + " (35%)"}`
         ].join("\n");
-        let copied = false;
-        try {
-          if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(lines);
-            copied = true;
-          }
-        } catch (_) {}
-        if (!copied) {
-          try {
-            const ta = document.createElement("textarea");
-            ta.value = lines;
-            ta.setAttribute("readonly", "");
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.focus();
-            ta.select();
-            copied = document.execCommand("copy");
-            document.body.removeChild(ta);
-          } catch (_) {}
-        }
+        const copied = await copyTextSafe(lines);
         const orig = btnCopyEpubReport.textContent;
         btnCopyEpubReport.textContent = copied ? "Copied!" : "Copy blocked";
         setTimeout(() => { btnCopyEpubReport.textContent = orig; }, 1600);
       });
 
+      async function copyTextSafe(text) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {}
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return !!ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      // =========================================================================
+      // THEME SWITCHER (DARK BY DEFAULT / EDITORIAL LIGHT MODE)
+      // =========================================================================
+      const btnThemeToggle = document.getElementById("btnThemeToggle");
+      const themeIconSun = document.getElementById("themeIconSun");
+      const themeIconMoon = document.getElementById("themeIconMoon");
+      const themeToggleLabel = document.getElementById("themeToggleLabel");
+
+      function applyTheme(mode) {
+        const isLight = mode === "light";
+        if (isLight) {
+          document.documentElement.setAttribute("data-theme", "light");
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+        }
+        try { localStorage.setItem("kdp_theme", isLight ? "light" : "dark"); } catch (_) {}
+        if (btnThemeToggle) btnThemeToggle.setAttribute("aria-pressed", String(isLight));
+        if (themeIconSun) themeIconSun.classList.toggle("hidden", !isLight);
+        if (themeIconMoon) themeIconMoon.classList.toggle("hidden", isLight);
+        if (themeToggleLabel) themeToggleLabel.textContent = isLight ? "Dark" : "Light";
+      }
+
+      let initTheme = "dark";
+      try { if (localStorage.getItem("kdp_theme") === "light") initTheme = "light"; } catch (_) {}
+      applyTheme(initTheme);
+
+      if (btnThemeToggle) {
+        btnThemeToggle.addEventListener("click", () => {
+          const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+          applyTheme(next);
+          renderProfitCalculator();
+        });
+      }
+
+      // =========================================================================
+      // TAB 4: KDP ROYALTY, 50%/60% PRINT CLIFF & ACOS CALCULATOR (v1.4.0)
+      // =========================================================================
+      const PROFIT_MARKETS = {
+        US: {
+          sym: "$",
+          cliff: 9.99,
+          ebook70Min: 2.99,
+          ebook70Max: 12.99,
+          deliveryRate: 0.15,
+          paperback: {
+            bw:         { minP: 24, maxP: 828, flatMax: 110, regFlat: 2.30, lgFlat: 2.84, regFixed: 1.00, regPerPage: 0.012,  lgFixed: 1.00, lgPerPage: 0.017 },
+            std_color:  { minP: 72, maxP: 600, flatMax: 0,   regFlat: 0,    lgFlat: 0,    regFixed: 1.00, regPerPage: 0.0255, lgFixed: 1.00, lgPerPage: 0.040 },
+            prem_color: { minP: 24, maxP: 828, flatMax: 40,  regFlat: 3.65, lgFlat: 4.20, regFixed: 1.00, regPerPage: 0.065,  lgFixed: 1.00, lgPerPage: 0.080 }
+          },
+          hardcover: {
+            bw:         { minP: 75, maxP: 550, flatMax: 108, regFlat: 6.80, lgFlat: 7.49, regFixed: 5.65, regPerPage: 0.012,  lgFixed: 5.65, lgPerPage: 0.017 },
+            prem_color: { minP: 75, maxP: 550, flatMax: 0,   regFlat: 0,    lgFlat: 0,    regFixed: 5.65, regPerPage: 0.065,  lgFixed: 5.65, lgPerPage: 0.080 }
+          }
+        },
+        UK: {
+          sym: "\u00a3",
+          cliff: 7.99,
+          ebook70Min: 1.99,
+          ebook70Max: 9.99,
+          deliveryRate: 0.10,
+          paperback: {
+            bw:         { minP: 24, maxP: 828, flatMax: 110, regFlat: 1.93, lgFlat: 2.15, regFixed: 0.85, regPerPage: 0.010, lgFixed: 0.85, lgPerPage: 0.014 },
+            std_color:  { minP: 72, maxP: 600, flatMax: 0,   regFlat: 0,    lgFlat: 0,    regFixed: 0.85, regPerPage: 0.021, lgFixed: 0.85, lgPerPage: 0.032 },
+            prem_color: { minP: 24, maxP: 828, flatMax: 40,  regFlat: 2.95, lgFlat: 3.45, regFixed: 0.85, regPerPage: 0.054, lgFixed: 0.85, lgPerPage: 0.067 }
+          },
+          hardcover: {
+            bw:         { minP: 75, maxP: 550, flatMax: 108, regFlat: 5.23, lgFlat: 5.45, regFixed: 4.00, regPerPage: 0.010, lgFixed: 4.15, lgPerPage: 0.014 },
+            prem_color: { minP: 75, maxP: 550, flatMax: 0,   regFlat: 0,    lgFlat: 0,    regFixed: 4.00, regPerPage: 0.054, lgFixed: 4.15, lgPerPage: 0.067 }
+          }
+        },
+        EU: {
+          sym: "\u20ac",
+          cliff: 9.99,
+          ebook70Min: 2.99,
+          ebook70Max: 9.99,
+          deliveryRate: 0.12,
+          paperback: {
+            bw:         { minP: 24, maxP: 828, flatMax: 110, regFlat: 2.05, lgFlat: 2.48, regFixed: 0.75, regPerPage: 0.012, lgFixed: 0.75, lgPerPage: 0.016 },
+            std_color:  { minP: 72, maxP: 600, flatMax: 0,   regFlat: 0,    lgFlat: 0,    regFixed: 0.75, regPerPage: 0.024, lgFixed: 0.75, lgPerPage: 0.036 },
+            prem_color: { minP: 24, maxP: 828, flatMax: 40,  regFlat: 3.25, lgFlat: 3.80, regFixed: 0.75, regPerPage: 0.065, lgFixed: 0.75, lgPerPage: 0.080 }
+          },
+          hardcover: {
+            bw:         { minP: 75, maxP: 550, flatMax: 108, regFlat: 5.95, lgFlat: 6.35, regFixed: 4.50, regPerPage: 0.012, lgFixed: 4.80, lgPerPage: 0.016 },
+            prem_color: { minP: 75, maxP: 550, flatMax: 0,   regFlat: 0,    lgFlat: 0,    regFixed: 4.50, regPerPage: 0.065, lgFixed: 4.80, lgPerPage: 0.080 }
+          }
+        },
+        CA: {
+          sym: "CA$",
+          cliff: 13.99,
+          ebook70Min: 3.99,
+          ebook70Max: 13.99,
+          deliveryRate: 0.15,
+          paperback: {
+            bw:         { minP: 24, maxP: 828, flatMax: 110, regFlat: 2.99, lgFlat: 3.70, regFixed: 1.26, regPerPage: 0.016, lgFixed: 1.26, lgPerPage: 0.022 },
+            std_color:  { minP: 72, maxP: 600, flatMax: 0,   regFlat: 0,    lgFlat: 0,    regFixed: 1.26, regPerPage: 0.034, lgFixed: 1.26, lgPerPage: 0.052 },
+            prem_color: { minP: 24, maxP: 828, flatMax: 40,  regFlat: 4.85, lgFlat: 5.60, regFixed: 1.26, regPerPage: 0.086, lgFixed: 1.26, lgPerPage: 0.106 }
+          },
+          hardcover: {
+            bw:         { minP: 75, maxP: 550, flatMax: 108, regFlat: 8.75, lgFlat: 9.65, regFixed: 7.25, regPerPage: 0.016, lgFixed: 7.25, lgPerPage: 0.022 },
+            prem_color: { minP: 75, maxP: 550, flatMax: 0,   regFlat: 0,    lgFlat: 0,    regFixed: 7.25, regPerPage: 0.086, lgFixed: 7.25, lgPerPage: 0.106 }
+          }
+        }
+      };
+
+      const PROFIT_PRESETS = {
+        cliff:      { market: "US", binding: "paperback", trim: "regular", ink: "bw",         pages: 150, printPrice: 9.98,  ebookPrice: 5.99, epubMb: 0.4,  goal: 1000, cvr: 12 },
+        cookbook:   { market: "US", binding: "paperback", trim: "regular", ink: "bw",         pages: 88,  printPrice: 15.99, ebookPrice: 5.99, epubMb: 0.21, goal: 1000, cvr: 14 },
+        nonfiction: { market: "US", binding: "paperback", trim: "regular", ink: "bw",         pages: 240, printPrice: 16.99, ebookPrice: 6.99, epubMb: 0.8,  goal: 1500, cvr: 12 },
+        bloated:    { market: "US", binding: "paperback", trim: "large",   ink: "prem_color", pages: 80,  printPrice: 19.99, ebookPrice: 4.99, epubMb: 12.0, goal: 1000, cvr: 10 }
+      };
+
+      const profitState = { ...PROFIT_PRESETS.cliff };
+
+      const pEls = {
+        presets: document.getElementById("profitPresets"),
+        market: document.getElementById("profitMarket"),
+        bindingToggle: document.getElementById("profitBindingToggle"),
+        trimToggle: document.getElementById("profitTrimToggle"),
+        ink: document.getElementById("profitInk"),
+        trimHint: document.getElementById("profitTrimHint"),
+        pageRuleBadge: document.getElementById("profitPageRuleBadge"),
+        pagesRange: document.getElementById("profitPagesRange"),
+        pages: document.getElementById("profitPages"),
+        cliffHint: document.getElementById("profitCliffHint"),
+        printPriceRange: document.getElementById("profitPrintPriceRange"),
+        printPrice: document.getElementById("profitPrintPrice"),
+        ebookTierHint: document.getElementById("profitEbookTierHint"),
+        ebookPriceRange: document.getElementById("profitEbookPriceRange"),
+        ebookPrice: document.getElementById("profitEbookPrice"),
+        deliveryRateLabel: document.getElementById("profitDeliveryRateLabel"),
+        epubMbRange: document.getElementById("profitEpubMbRange"),
+        epubMb: document.getElementById("profitEpubMb"),
+        goal: document.getElementById("profitGoal"),
+        cvr: document.getElementById("profitCvr"),
+        btnSync: document.getElementById("btnSyncFromCover"),
+        btnCopy: document.getElementById("btnCopyProfit"),
+        kpiPrintCard: document.getElementById("kpiPrintCard"),
+        kpiPrintNet: document.getElementById("kpiPrintNet"),
+        kpiPrintSub: document.getElementById("kpiPrintSub"),
+        kpiEbookNet: document.getElementById("kpiEbookNet"),
+        kpiEbookSub: document.getElementById("kpiEbookSub"),
+        kpiAcos: document.getElementById("kpiAcos"),
+        kpiCpc: document.getElementById("kpiCpc"),
+        kpiDailyUnits: document.getElementById("kpiDailyUnits"),
+        kpiDailyMix: document.getElementById("kpiDailyMix"),
+        splitListPriceLabel: document.getElementById("splitListPriceLabel"),
+        splitBarNet: document.getElementById("splitBarNet"),
+        splitBarPrint: document.getElementById("splitBarPrint"),
+        splitBarAmazon: document.getElementById("splitBarAmazon"),
+        splitValNet: document.getElementById("splitValNet"),
+        splitValPrint: document.getElementById("splitValPrint"),
+        splitValAmazon: document.getElementById("splitValAmazon"),
+        statusList: document.getElementById("profitStatusList"),
+        helpBar: document.getElementById("profitHelpBar"),
+        helpTag: document.getElementById("profitHelpTag"),
+        helpText: document.getElementById("profitHelpText"),
+        cliffSvg: document.getElementById("cliffSvg"),
+        cliffSvgSubtitle: document.getElementById("cliffSvgSubtitle"),
+        goalPrintCopies: document.getElementById("goalPrintCopies"),
+        goalPrintSub: document.getElementById("goalPrintSub"),
+        goalEbookCopies: document.getElementById("goalEbookCopies"),
+        goalEbookSub: document.getElementById("goalEbookSub"),
+        goalMixCopies: document.getElementById("goalMixCopies"),
+        goalMixSub: document.getElementById("goalMixSub")
+      };
+
+      function setSliderProgress(rangeEl) {
+        if (!rangeEl) return;
+        const min = parseFloat(rangeEl.min) || 0;
+        const max = parseFloat(rangeEl.max) || 100;
+        const val = parseFloat(rangeEl.value) || min;
+        const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+        rangeEl.style.setProperty("--pct", pct.toFixed(1) + "%");
+      }
+
+      function computePrintSpecAndCost() {
+        const mkt = PROFIT_MARKETS[profitState.market] || PROFIT_MARKETS.US;
+        const bindMap = mkt[profitState.binding] || mkt.paperback;
+        // Standard Color is not available for Hardcover on KDP -> fall back cleanly
+        let inkKey = profitState.ink;
+        if (profitState.binding === "hardcover" && inkKey === "std_color") {
+          inkKey = "bw";
+          profitState.ink = "bw";
+          pEls.ink.value = "bw";
+        }
+        const sched = bindMap[inkKey] || bindMap.bw;
+        const clampedPages = Math.max(sched.minP, Math.min(sched.maxP, Math.round(profitState.pages || sched.minP)));
+        const isLarge = profitState.trim === "large";
+
+        let printCost = 0;
+        if (sched.flatMax > 0 && clampedPages <= sched.flatMax) {
+          printCost = isLarge ? sched.lgFlat : sched.regFlat;
+        } else {
+          const fixed = isLarge ? sched.lgFixed : sched.regFixed;
+          const perPage = isLarge ? sched.lgPerPage : sched.regPerPage;
+          printCost = fixed + clampedPages * perPage;
+        }
+        printCost = Math.round(printCost * 100) / 100;
+        return { mkt, sched, clampedPages, printCost, isLarge };
+      }
+
+      function printRoyaltyAt(price, printCost, cliff) {
+        const rate = price < cliff ? 0.50 : 0.60;
+        return { rate, net: rate * price - printCost };
+      }
+
+      function renderCliffSvg(mkt, printCost, curPrice, netPrint) {
+        const svg = pEls.cliffSvg;
+        if (!svg) return;
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+        const NS = "http://www.w3.org/2000/svg";
+        const mk = (tag, attrs) => {
+          const el = document.createElementNS(NS, tag);
+          for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+          return el;
+        };
+
+        const W = 760, H = 245;
+        const padL = 56, padR = 24, padT = 22, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const minP = Math.max(3.99, Math.round((printCost / 0.50) * 100) / 100 - 0.50);
+        const maxP = Math.max(mkt.cliff + 10.0, curPrice + 4.0, 24.99);
+
+        const maxR = Math.max(4, 0.60 * maxP - printCost);
+        const minR = Math.min(-1.0, 0.50 * minP - printCost);
+
+        const px = (p) => padL + ((p - minP) / Math.max(0.1, maxP - minP)) * plotW;
+        const py = (r) => padT + (1 - (r - minR) / Math.max(0.1, maxR - minR)) * plotH;
+
+        const xCliff = px(mkt.cliff);
+
+        // Shaded 50% (left) & 60% (right) zones
+        if (xCliff > padL) {
+          svg.appendChild(mk("rect", {
+            x: padL, y: padT, width: Math.max(0, Math.min(plotW, xCliff - padL)), height: plotH,
+            fill: "var(--fail-bg)"
+          }));
+        }
+        if (xCliff < padL + plotW) {
+          const rx = Math.max(padL, xCliff);
+          svg.appendChild(mk("rect", {
+            x: rx, y: padT, width: Math.max(0, padL + plotW - rx), height: plotH,
+            fill: "var(--pass-bg)"
+          }));
+        }
+
+        // Horizontal gridlines & Y-axis labels
+        const steps = 4;
+        for (let i = 0; i <= steps; i++) {
+          const val = minR + ((maxR - minR) * i) / steps;
+          const y = py(val);
+          svg.appendChild(mk("line", {
+            x1: padL, y1: y.toFixed(1), x2: padL + plotW, y2: y.toFixed(1),
+            stroke: "var(--border)", "stroke-width": Math.abs(val) < 0.05 ? "1.5" : "1",
+            "stroke-dasharray": Math.abs(val) < 0.05 ? "" : "3 4"
+          }));
+          const lbl = mk("text", {
+            x: padL - 8, y: (y + 4).toFixed(1),
+            "text-anchor": "end", fill: "var(--muted)",
+            "font-size": "11", "font-family": "var(--font-mono)"
+          });
+          lbl.textContent = mkt.sym + val.toFixed(0);
+          svg.appendChild(lbl);
+        }
+
+        // Zero-profit baseline
+        if (minR <= 0 && maxR >= 0) {
+          const yZero = py(0);
+          svg.appendChild(mk("line", {
+            x1: padL, y1: yZero.toFixed(1), x2: padL + plotW, y2: yZero.toFixed(1),
+            stroke: "var(--border-strong)", "stroke-width": "1.2"
+          }));
+        }
+
+        // 50% curve segment (minP -> cliff - 0.01)
+        const preEnd = Math.max(minP, mkt.cliff - 0.01);
+        const y50Start = py(0.50 * minP - printCost);
+        const y50End = py(0.50 * preEnd - printCost);
+        svg.appendChild(mk("line", {
+          x1: px(minP).toFixed(1), y1: y50Start.toFixed(1),
+          x2: xCliff.toFixed(1), y2: y50End.toFixed(1),
+          stroke: "var(--fail)", "stroke-width": "3", "stroke-linecap": "round"
+        }));
+
+        // Vertical dashed cliff jump
+        const y60Start = py(0.60 * mkt.cliff - printCost);
+        const y60End = py(0.60 * maxP - printCost);
+        svg.appendChild(mk("line", {
+          x1: xCliff.toFixed(1), y1: padT, x2: xCliff.toFixed(1), y2: padT + plotH,
+          stroke: "var(--gold)", "stroke-width": "1.5", "stroke-dasharray": "5 4"
+        }));
+        svg.appendChild(mk("line", {
+          x1: xCliff.toFixed(1), y1: y50End.toFixed(1),
+          x2: xCliff.toFixed(1), y2: y60Start.toFixed(1),
+          stroke: "var(--gold)", "stroke-width": "2.5", "stroke-dasharray": "3 3"
+        }));
+
+        // 60% curve segment (cliff -> maxP)
+        svg.appendChild(mk("line", {
+          x1: xCliff.toFixed(1), y1: y60Start.toFixed(1),
+          x2: px(maxP).toFixed(1), y2: y60End.toFixed(1),
+          stroke: "var(--pass)", "stroke-width": "3", "stroke-linecap": "round"
+        }));
+
+        // Cliff label
+        const cliffLbl = mk("text", {
+          x: Math.min(padL + plotW - 95, Math.max(padL + 6, xCliff + 7)),
+          y: padT + 14,
+          fill: "var(--gold)", "font-size": "11.5", "font-weight": "700", "font-family": "var(--font-mono)"
+        });
+        cliffLbl.textContent = `60% Tier: ${mkt.sym}${mkt.cliff.toFixed(2)}+`;
+        svg.appendChild(cliffLbl);
+
+        // Zone tags bottom (render only when the zone has room to avoid clipping)
+        if (xCliff - padL >= 72) {
+          const z50 = mk("text", { x: xCliff - 12, y: padT + plotH - 8, "text-anchor": "end", fill: "var(--fail)", "font-size": "10.5", "font-weight": "700" });
+          z50.textContent = "50% CLIFF";
+          svg.appendChild(z50);
+        }
+
+        if ((padL + plotW) - xCliff >= 72) {
+          const z60 = mk("text", { x: Math.max(padL + 10, xCliff + 10), y: padT + plotH - 8, fill: "var(--pass)", "font-size": "10.5", "font-weight": "700" });
+          z60.textContent = "60% ZONE";
+          svg.appendChild(z60);
+        }
+
+        // Current price live marker
+        const curX = Math.max(padL, Math.min(padL + plotW, px(curPrice)));
+        const curY = Math.max(padT, Math.min(padT + plotH, py(netPrint)));
+        svg.appendChild(mk("line", {
+          x1: curX.toFixed(1), y1: curY.toFixed(1), x2: curX.toFixed(1), y2: padT + plotH,
+          stroke: "var(--gold)", "stroke-width": "1.2", "stroke-dasharray": "2 3"
+        }));
+        svg.appendChild(mk("circle", {
+          cx: curX.toFixed(1), cy: curY.toFixed(1), r: "7",
+          fill: netPrint >= 0 ? (curPrice < mkt.cliff ? "var(--fail)" : "var(--gold)") : "var(--fail)",
+          stroke: "var(--surface)", "stroke-width": "2.5"
+        }));
+
+        const anchorRight = curX > padL + plotW - 140;
+        const dotTag = mk("text", {
+          x: (anchorRight ? curX - 12 : curX + 12).toFixed(1),
+          y: Math.max(padT + 18, curY - 10).toFixed(1),
+          "text-anchor": anchorRight ? "end" : "start",
+          fill: "var(--text)", "font-size": "12", "font-weight": "700", "font-family": "var(--font-mono)"
+        });
+        dotTag.textContent = `You: ${mkt.sym}${curPrice.toFixed(2)} -> ${netPrint < 0 ? "-" : ""}${mkt.sym}${Math.abs(netPrint).toFixed(2)}`;
+        svg.appendChild(dotTag);
+
+        // X-axis ticks
+        const xTicks = [minP, mkt.cliff, maxP];
+        xTicks.forEach((xp, i) => {
+          const tEl = mk("text", {
+            x: px(xp).toFixed(1),
+            y: H - 10,
+            "text-anchor": i === 0 ? "start" : (i === 2 ? "end" : "middle"),
+            fill: "var(--dim)", "font-size": "11", "font-family": "var(--font-mono)"
+          });
+          tEl.textContent = `${mkt.sym}${xp.toFixed(2)}`;
+          svg.appendChild(tEl);
+        });
+      }
+
+      function renderStatusList(container, items) {
+        if (!container) return;
+        while (container.firstChild) container.removeChild(container.firstChild);
+        items.forEach((it) => {
+          const card = document.createElement("div");
+          card.className = "badge-card";
+          const tag = document.createElement("span");
+          tag.className = "badge-tag tag-" + (it.type || "info");
+          tag.textContent = it.tag || "INFO";
+          const body = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "badge-title";
+          title.textContent = it.title || "";
+          const desc = document.createElement("div");
+          desc.className = "badge-desc";
+          desc.textContent = it.desc || "";
+          body.appendChild(title);
+          body.appendChild(desc);
+          card.appendChild(tag);
+          card.appendChild(body);
+          container.appendChild(card);
+        });
+      }
+
+      function renderProfitCalculator() {
+        if (!pEls.kpiPrintNet) return;
+
+        // Toggle Standard Color availability in select for Hardcover
+        const stdOpt = pEls.ink.querySelector('option[value="std_color"]');
+        if (stdOpt) stdOpt.disabled = profitState.binding === "hardcover";
+
+        const { mkt, sched, clampedPages, printCost, isLarge } = computePrintSpecAndCost();
+        profitState.pages = clampedPages;
+
+        // Sync input bounds & UI slider tracks
+        pEls.pagesRange.min = sched.minP;
+        pEls.pagesRange.max = sched.maxP;
+        pEls.pagesRange.value = clampedPages;
+        pEls.pages.min = sched.minP;
+        pEls.pages.max = sched.maxP;
+        pEls.pages.value = clampedPages;
+        pEls.pageRuleBadge.textContent = `${sched.minP}\u2013${sched.maxP} pages`;
+        pEls.trimHint.textContent = isLarge ? "> 6.12\u00d79\" Large" : "\u2264 6.12\u00d79\" Reg";
+        pEls.cliffHint.textContent = `60% at ${mkt.sym}${mkt.cliff.toFixed(2)}+`;
+        pEls.ebookTierHint.textContent = `70%: ${mkt.sym}${mkt.ebook70Min.toFixed(2)}\u2013${mkt.sym}${mkt.ebook70Max.toFixed(2)}`;
+        pEls.deliveryRateLabel.textContent = `${mkt.sym}${mkt.deliveryRate.toFixed(2)}/MB`;
+        pEls.cliffSvgSubtitle.textContent = `Cliff at ${mkt.sym}${mkt.cliff.toFixed(2)} (${profitState.market})`;
+
+        setSliderProgress(pEls.pagesRange);
+        setSliderProgress(pEls.printPriceRange);
+        setSliderProgress(pEls.ebookPriceRange);
+        setSliderProgress(pEls.epubMbRange);
+
+        const sym = mkt.sym;
+        const pPrice = Math.max(1, profitState.printPrice);
+        const { rate, net: netPrint } = printRoyaltyAt(pPrice, printCost, mkt.cliff);
+        const amazonShare = Math.max(0, pPrice * (1 - rate));
+        const isCliffZone = pPrice < mkt.cliff;
+
+        // Minimum viable price under KDP rules
+        const minListAt50 = Math.ceil((printCost / 0.50) * 100) / 100;
+        const minListAt60 = Math.ceil((printCost / 0.60) * 100) / 100;
+        const effectiveMin = minListAt50 < mkt.cliff ? minListAt50 : minListAt60;
+
+        // eBook royalty (custom per marketplace ceiling & delivery rate)
+        const ePrice = Math.max(0.99, profitState.ebookPrice);
+        const epubMb = Math.max(0.05, profitState.epubMb);
+        const deliveryFee = Math.round(epubMb * mkt.deliveryRate * 100) / 100;
+        const eligible70 = ePrice >= mkt.ebook70Min - 1e-9 && ePrice <= mkt.ebook70Max + 1e-9;
+        const r35 = Math.max(0, 0.35 * ePrice);
+        const r70 = eligible70 ? 0.70 * (ePrice - deliveryFee) : -1;
+        const bestEbookNet = eligible70 && r70 >= r35 ? r70 : r35;
+        const bestEbookRate = eligible70 && r70 >= r35 ? 70 : 35;
+
+        // Update KPI cards
+        pEls.kpiPrintNet.textContent = `${netPrint < 0 ? "-" : ""}${sym}${Math.abs(netPrint).toFixed(2)}`;
+        pEls.kpiPrintNet.style.color = netPrint <= 0 || isCliffZone ? "var(--fail)" : "var(--pass)";
+        pEls.kpiPrintSub.textContent = `${Math.round(rate * 100)}% tier \u00b7 Print ${sym}${printCost.toFixed(2)}`;
+        pEls.kpiPrintCard.classList.toggle("kpi-cliff", isCliffZone || netPrint <= 0);
+        pEls.kpiPrintCard.classList.toggle("kpi-highlight", !isCliffZone && netPrint > 0);
+
+        pEls.kpiEbookNet.textContent = `${sym}${bestEbookNet.toFixed(2)}`;
+        pEls.kpiEbookNet.style.color = eligible70 && r35 > r70 ? "var(--warn)" : "var(--pass)";
+        pEls.kpiEbookSub.textContent = `${bestEbookRate}% tier \u00b7 Fee ${bestEbookRate === 70 ? sym + deliveryFee.toFixed(2) : sym + "0.00"}`;
+
+        const printAcos = netPrint > 0 ? (netPrint / pPrice) * 100 : 0;
+        const ebookAcos = bestEbookNet > 0 ? (bestEbookNet / ePrice) * 100 : 0;
+        const cvr = Math.max(1, profitState.cvr) / 100;
+        const maxCpcPrint = Math.max(0, netPrint * cvr);
+        const maxCpcEbook = Math.max(0, bestEbookNet * cvr);
+
+        pEls.kpiAcos.textContent = `${printAcos.toFixed(1)}% Print`;
+        pEls.kpiCpc.textContent = `Max CPC ${sym}${maxCpcPrint.toFixed(2)} (${(cvr * 100).toFixed(0)}% CVR) \u00b7 eBook ${ebookAcos.toFixed(0)}%`;
+
+        const goal = Math.max(50, profitState.goal);
+        const mixPerSale = 0.60 * Math.max(0, bestEbookNet) + 0.40 * Math.max(0, netPrint);
+        const mixMonthly = mixPerSale > 0 ? Math.ceil(goal / mixPerSale) : 0;
+        const mixDaily = mixPerSale > 0 ? (goal / mixPerSale / 30).toFixed(1) : "\u2014";
+
+        pEls.kpiDailyUnits.textContent = mixPerSale > 0 ? `${mixDaily} / day` : "Unprofitable";
+        pEls.kpiDailyMix.textContent = mixPerSale > 0 ? `${mixMonthly}/mo (60/40 mix)` : "Raise price above min";
+
+        pEls.goalPrintCopies.textContent = netPrint > 0 ? `${Math.ceil(goal / netPrint).toLocaleString()} / mo` : "N/A";
+        pEls.goalPrintSub.textContent = netPrint > 0 ? `${(goal / netPrint / 30).toFixed(1)}/day @ ${sym}${netPrint.toFixed(2)} net` : `Min price ${sym}${effectiveMin.toFixed(2)}`;
+        pEls.goalEbookCopies.textContent = bestEbookNet > 0 ? `${Math.ceil(goal / bestEbookNet).toLocaleString()} / mo` : "N/A";
+        pEls.goalEbookSub.textContent = `${(goal / bestEbookNet / 30).toFixed(1)}/day @ ${sym}${bestEbookNet.toFixed(2)} net`;
+        pEls.goalMixCopies.textContent = mixPerSale > 0 ? `${mixMonthly.toLocaleString()} / mo` : "N/A";
+        pEls.goalMixSub.textContent = mixPerSale > 0 ? `${sym}${mixPerSale.toFixed(2)} blended avg` : "Fix negative print net";
+
+        // Split Bar
+        pEls.splitListPriceLabel.textContent = `List Price: ${sym}${pPrice.toFixed(2)}`;
+        const posNet = Math.max(0, netPrint);
+        const denom = Math.max(0.01, posNet + printCost + amazonShare);
+        const wNet = (posNet / denom) * 100;
+        const wPrint = (printCost / denom) * 100;
+        const wAmazon = Math.max(0, 100 - wNet - wPrint);
+        pEls.splitBarNet.style.width = wNet.toFixed(1) + "%";
+        pEls.splitBarPrint.style.width = wPrint.toFixed(1) + "%";
+        pEls.splitBarAmazon.style.width = wAmazon.toFixed(1) + "%";
+
+        pEls.splitValNet.textContent = `${netPrint < 0 ? "-" : ""}${sym}${Math.abs(netPrint).toFixed(2)} (${((netPrint / pPrice) * 100).toFixed(0)}%)`;
+        pEls.splitValPrint.textContent = `${sym}${printCost.toFixed(2)} (${((printCost / pPrice) * 100).toFixed(0)}%)`;
+        pEls.splitValAmazon.textContent = `${sym}${amazonShare.toFixed(2)} (${((1 - rate) * 100).toFixed(0)}%)`;
+
+        // Alerts + Contextual Actionable Insights
+        const alerts = [];
+        let showCta = false;
+        let ctaMsg = "";
+
+        if (netPrint <= 0) {
+          alerts.push({
+            type: "fail",
+            tag: "BELOW MIN",
+            title: `List price ${sym}${pPrice.toFixed(2)} is below KDP's print minimum (${sym}${effectiveMin.toFixed(2)})`,
+            desc: `Print cost alone is ${sym}${printCost.toFixed(2)}. KDP will block publishing until list price reaches at least ${sym}${effectiveMin.toFixed(2)}.`
+          });
+        } else if (isCliffZone) {
+          const atCliff = printRoyaltyAt(mkt.cliff, printCost, mkt.cliff);
+          const gain = atCliff.net - netPrint;
+          const bumpNeeded = mkt.cliff - pPrice;
+          alerts.push({
+            type: "fail",
+            tag: "50% CLIFF",
+            title: `Stuck in the 50% Royalty Cliff \u2014 +${sym}${bumpNeeded.toFixed(2)} to ${sym}${mkt.cliff.toFixed(2)} adds +${sym}${gain.toFixed(2)}/sale`,
+            desc: `Pricing at ${sym}${pPrice.toFixed(2)} drops your print rate from 60% to 50%. Raising price by ${sym}${bumpNeeded.toFixed(2)} unlocks 60% and boosts profit +${netPrint > 0 ? ((gain / netPrint) * 100).toFixed(0) : "100"}% per copy.`,
+            snapCliff: mkt.cliff
+          });
+        } else {
+          alerts.push({
+            type: "pass",
+            tag: "60% TIER",
+            title: `Cleared 60% print royalty threshold (${sym}${mkt.cliff.toFixed(2)}+)`,
+            desc: `Every copy sold nets ${sym}${netPrint.toFixed(2)} with a ${printAcos.toFixed(1)}% break-even Amazon Ads ACoS (max ${sym}${maxCpcPrint.toFixed(2)} CPC @ ${(cvr * 100).toFixed(0)}% CVR).`
+          });
+        }
+
+        if (eligible70 && deliveryFee > 0.25) {
+          const lossVsClean = Math.max(0, 0.70 * (deliveryFee - mkt.deliveryRate * 0.4));
+          if (r35 > r70) {
+            alerts.push({
+              type: "fail",
+              tag: "DELIVERY",
+              title: `Heavy EPUB (${epubMb.toFixed(1)} MB) breaks 70% tier \u2014 35% pays more`,
+              desc: `At ${sym}${deliveryFee.toFixed(2)} delivery cost, 70% pays ${sym}${r70.toFixed(2)} vs ${sym}${r35.toFixed(2)} at 35%. Compressing interior images recovers up to +${sym}${lossVsClean.toFixed(2)}/sale.`
+            });
+          } else {
+            alerts.push({
+              type: "warn",
+              tag: "FEE DRAG",
+              title: `${epubMb.toFixed(1)} MB EPUB loses ${sym}${(0.70 * deliveryFee).toFixed(2)} net royalty on every 70% sale`,
+              desc: `Tuning image resolution for e-readers typically shrinks illustration-heavy files under 1 MB, saving ~${sym}${lossVsClean.toFixed(2)} per copy.`
+            });
+          }
+          showCta = true;
+          ctaMsg = `EPUB ${epubMb.toFixed(1)} MB costs ~${sym}${deliveryFee.toFixed(2)}/copy in KDP delivery fees.`;
+        }
+
+        if (isLarge) {
+          const altCost = (function () {
+            if (sched.flatMax > 0 && clampedPages <= sched.flatMax) return sched.regFlat;
+            return Math.round((sched.regFixed + clampedPages * sched.regPerPage) * 100) / 100;
+          })();
+          const savedPerCopy = Math.max(0, printCost - altCost);
+          if (savedPerCopy >= 0.40) {
+            alerts.push({
+              type: "warn",
+              tag: "TRIM FEE",
+              title: `Large Trim adds +${sym}${savedPerCopy.toFixed(2)} extra print cost per copy`,
+              desc: `Switching to a Regular trim (\u2264 6.12\u00d79", e.g. 6\u00d79") cuts print cost from ${sym}${printCost.toFixed(2)} to ${sym}${altCost.toFixed(2)} (${((savedPerCopy / Math.max(0.01, printCost)) * 100).toFixed(0)}% cheaper printing).`
+            });
+          }
+        }
+
+        if (profitState.binding === "paperback" && clampedPages < 79) {
+          alerts.push({
+            type: "info",
+            tag: "SPINE",
+            title: `${clampedPages} pages is below KDP's 79-page spine-text minimum`,
+            desc: `Leave spine text blank or expand interior padding before print upload (hardcovers require 75+ pages).`
+          });
+          showCta = true;
+          if (!ctaMsg) ctaMsg = `${clampedPages}-page short trim & spine-cover fit needs clean pre-flight geometry.`;
+        }
+
+        renderStatusList(pEls.statusList, alerts);
+        if (isCliffZone) {
+          const firstDesc = pEls.statusList.querySelector(".badge-desc");
+          if (firstDesc) {
+            const snapBtn = document.createElement("button");
+            snapBtn.type = "button";
+            snapBtn.className = "btn btn-primary";
+            snapBtn.style.cssText = "margin-top:8px;padding:4px 10px;font-size:11.5px;";
+            snapBtn.textContent = `Snap Price to ${sym}${mkt.cliff.toFixed(2)} (+60% Tier)`;
+            snapBtn.addEventListener("click", () => {
+              profitState.printPrice = mkt.cliff;
+              pEls.printPriceRange.value = mkt.cliff;
+              pEls.printPrice.value = mkt.cliff.toFixed(2);
+              clearActivePreset();
+              renderProfitCalculator();
+            });
+            firstDesc.appendChild(document.createElement("br"));
+            firstDesc.appendChild(snapBtn);
+          }
+        }
+
+        if (pEls.helpBar) {
+          pEls.helpBar.classList.toggle("hidden", !showCta);
+          if (showCta && pEls.helpText) pEls.helpText.textContent = ctaMsg;
+        }
+
+        renderCliffSvg(mkt, printCost, pPrice, netPrint);
+      }
+
+      function clearActivePreset() {
+        pEls.presets.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("active"));
+      }
+
+      function applyProfitPreset(key) {
+        const pr = PROFIT_PRESETS[key];
+        if (!pr) return;
+        Object.assign(profitState, pr);
+        pEls.market.value = pr.market;
+        pEls.ink.value = pr.ink;
+        pEls.bindingToggle.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.pbinding === pr.binding));
+        pEls.trimToggle.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.ptrim === pr.trim));
+        pEls.printPriceRange.value = pr.printPrice;
+        pEls.printPrice.value = pr.printPrice.toFixed(2);
+        pEls.ebookPriceRange.value = pr.ebookPrice;
+        pEls.ebookPrice.value = pr.ebookPrice.toFixed(2);
+        pEls.epubMbRange.value = pr.epubMb;
+        pEls.epubMb.value = pr.epubMb.toFixed(2);
+        pEls.goal.value = pr.goal;
+        pEls.cvr.value = pr.cvr;
+        pEls.presets.querySelectorAll(".preset-chip").forEach((c) => c.classList.toggle("active", c.dataset.preset === key));
+        renderProfitCalculator();
+      }
+
+      pEls.presets.querySelectorAll(".preset-chip").forEach((btn) => {
+        btn.addEventListener("click", () => applyProfitPreset(btn.dataset.preset));
+      });
+      pEls.market.addEventListener("change", () => {
+        profitState.market = pEls.market.value;
+        clearActivePreset();
+        renderProfitCalculator();
+      });
+      pEls.ink.addEventListener("change", () => {
+        profitState.ink = pEls.ink.value;
+        clearActivePreset();
+        renderProfitCalculator();
+      });
+      pEls.bindingToggle.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pEls.bindingToggle.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          profitState.binding = btn.dataset.pbinding;
+          clearActivePreset();
+          renderProfitCalculator();
+        });
+      });
+      pEls.trimToggle.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pEls.trimToggle.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          profitState.trim = btn.dataset.ptrim;
+          clearActivePreset();
+          renderProfitCalculator();
+        });
+      });
+
+      function bindSyncedPair(rangeEl, numEl, key, decimals) {
+        rangeEl.addEventListener("input", () => {
+          const v = parseFloat(rangeEl.value);
+          if (!isNaN(v)) {
+            profitState[key] = v;
+            numEl.value = decimals ? v.toFixed(decimals) : Math.round(v);
+            clearActivePreset();
+            renderProfitCalculator();
+          }
+        });
+        numEl.addEventListener("input", () => {
+          const v = parseFloat(numEl.value);
+          if (!isNaN(v)) {
+            profitState[key] = v;
+            const min = parseFloat(rangeEl.min), max = parseFloat(rangeEl.max);
+            rangeEl.value = Math.max(min, Math.min(max, v));
+            clearActivePreset();
+            renderProfitCalculator();
+          }
+        });
+      }
+
+      bindSyncedPair(pEls.pagesRange, pEls.pages, "pages", 0);
+      bindSyncedPair(pEls.printPriceRange, pEls.printPrice, "printPrice", 2);
+      bindSyncedPair(pEls.ebookPriceRange, pEls.ebookPrice, "ebookPrice", 2);
+      bindSyncedPair(pEls.epubMbRange, pEls.epubMb, "epubMb", 2);
+
+      pEls.goal.addEventListener("input", () => {
+        const v = parseFloat(pEls.goal.value);
+        if (!isNaN(v)) { profitState.goal = v; renderProfitCalculator(); }
+      });
+      pEls.cvr.addEventListener("input", () => {
+        const v = parseFloat(pEls.cvr.value);
+        if (!isNaN(v)) { profitState.cvr = v; renderProfitCalculator(); }
+      });
+
+      pEls.btnSync.addEventListener("click", () => {
+        profitState.binding = state.binding;
+        pEls.bindingToggle.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.pbinding === state.binding));
+        profitState.trim = (state.trimW > 6.12 || state.trimH > 9.0) ? "large" : "regular";
+        pEls.trimToggle.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.ptrim === profitState.trim));
+        profitState.ink = state.paperType.includes("prem") ? "prem_color" : (state.paperType.includes("std") ? "std_color" : "bw");
+        pEls.ink.value = profitState.ink;
+        profitState.pages = state.pages;
+        clearActivePreset();
+        renderProfitCalculator();
+      });
+
+      pEls.btnCopy.addEventListener("click", async () => {
+        const { mkt, clampedPages, printCost } = computePrintSpecAndCost();
+        const { rate, net } = printRoyaltyAt(profitState.printPrice, printCost, mkt.cliff);
+        const sym = mkt.sym;
+        const fee = Math.round(profitState.epubMb * mkt.deliveryRate * 100) / 100;
+        const r70 = 0.70 * (profitState.ebookPrice - fee);
+        const lines = [
+          `KDP Pre-Flight Inspector v1.4.0 — Royalty & ACoS Summary (${profitState.market})`,
+          `Format: ${profitState.binding} | ${clampedPages}p | Trim: ${profitState.trim} | Ink: ${profitState.ink}`,
+          `Print: List ${sym}${profitState.printPrice.toFixed(2)} (${Math.round(rate * 100)}% tier) - Print Cost ${sym}${printCost.toFixed(2)} = Net ${sym}${net.toFixed(2)}`,
+          `Break-Even Print ACoS: ${net > 0 ? ((net / profitState.printPrice) * 100).toFixed(1) : "0.0"}%`,
+          `eBook: List ${sym}${profitState.ebookPrice.toFixed(2)} | EPUB ${profitState.epubMb.toFixed(2)} MB (Fee ${sym}${fee.toFixed(2)}) -> 70% Net ${sym}${r70.toFixed(2)}`
+        ].join("\n");
+        const ok = await copyTextSafe(lines);
+        const orig = pEls.btnCopy.textContent;
+        pEls.btnCopy.textContent = ok ? "Copied!" : "Copy blocked";
+        setTimeout(() => { pEls.btnCopy.textContent = orig; }, 1600);
+      });
+
       // Initialize
       renderCoverInspector();
       evaluateMetadata();
+      applyProfitPreset("cliff");
 
-      // Optional URL demo mode (?demo=cover | ?demo=meta | ?demo=epub)
+      // Optional URL demo mode (?demo=cover | ?demo=meta | ?demo=epub | ?demo=profit)
       const demoParam = new URLSearchParams(window.location.search).get("demo");
       if (demoParam === "cover") {
         document.getElementById("btnDemoCover").click();
+      } else if (demoParam === "interior") {
+        const interiorTabBtn = document.querySelector('.tab-btn[data-tab="cover"]');
+        if (interiorTabBtn) interiorTabBtn.click();
       } else if (demoParam === "meta") {
         const metaTabBtn = document.querySelector('.tab-btn[data-tab="metadata"]');
         if (metaTabBtn) metaTabBtn.click();
@@ -4037,6 +5694,9 @@
         const epubTabBtn = document.querySelector('.tab-btn[data-tab="epub"]');
         if (epubTabBtn) epubTabBtn.click();
         btnDemoEpub.click();
+      } else if (demoParam === "profit") {
+        const profitTabBtn = document.querySelector('.tab-btn[data-tab="profit"]');
+        if (profitTabBtn) profitTabBtn.click();
       }
     })();
   </script>
