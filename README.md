@@ -1,4 +1,4 @@
-# KDP Pre-Flight Inspector (v1.4.0)
+# KDP Pre-Flight Inspector (v1.5.0)
 
 A 100% browser-local, zero-dependency, open-source pre-flight QA & royalty simulator for Amazon KDP publishers, book production studios, and indie authors (with Dark & Editorial Light modes).
 
@@ -31,7 +31,15 @@ A 100% browser-local, zero-dependency, open-source pre-flight QA & royalty simul
    - Calculates KDP's **`$0.15/MB` eBook delivery fee** (`70%` tier for US `$2.99–$12.99` vs `35%` tier net royalty comparison) and ranks the 8 heaviest archive assets causing margin drag.
    - Runs the **W3C TDMRep (EU AI Opt-Out) checks 1–5** against `<meta property="tdm:reservation">` / `<meta property="tdm:policy">` in the OPF `<metadata>`, plus a subtle note when the `<package>` `prefix` attribute is missing the `tdm:` namespace binding.
 
-5. **Royalty, `50%` vs `60%` Print Cliff & ACoS Calculator (v1.4.0 — `?demo=profit`)**
+5. **EPUB/A (ISO/IEC 22424:2026) Archiving Readiness Checker (v1.5.0)**
+   - An 8-check **browser-local EPUB/A (ISO/IEC 22424:2026) pre-flight** — the code of practice for EPUB 3 archiving for long-term preservation (published Dec 3, 2026 under the CLOCKSS-led working group) — rendered in its own isolated card so archival warnings never flip an otherwise KDP- or EAA-ready verdict.
+   - Checks: `epuba-version` (EPUB >= 3.0), `epuba-ocf-zip` (stored-first `mimetype` + Stored/Deflate-only + no ZIP encryption), `epuba-drm-encryption` (DRM vs tolerated font obfuscation), `epuba-remote-resources` (link-rot scan across OPF manifest, XHTML/HTML `img`/`script`/`link`/`audio`/`video`/`iframe`/etc., and CSS `@import`/`url()` — normal `<a href>` hyperlinks are correctly ignored), `epuba-executable-scripts` (with `<noscript>` fallback detection), `epuba-fonts-integrity` (missing/external/legacy font formats), `epuba-manifest-and-media` (missing manifest assets + remote media), and `epuba-layout-and-metadata` (fixed-layout, image-only pages, and core `dc:*` archival metadata).
+   - Presents a `READY` / `READY WITH NOTES` / `NOT READY` badge with an itemized `X/8 checks passed` summary and a cross-reference chip alongside EU EAA & W3C TDMRep.
+
+6. **One-Click Structured Audit Report Export (v1.5.0)**
+   - In Tab 1 (PDF/Cover) and Tab 3 (EPUB): **Copy Markdown Report** (clipboard with `textarea` `file://` fallback) and **Download JSON Report** (local `Blob` download with object-URL cleanup) containing tool version, timestamp, filename, size, and itemized KDP Print / TrimBox / Fonts / TDMRep / EU EAA / Delivery Cost / EPUB/A results.
+
+7. **Royalty, `50%` vs `60%` Print Cliff & ACoS Calculator (v1.4.0 — `?demo=profit`)**
    - Models Amazon KDP's post-June 10, 2025 **`50%` vs `60%` print royalty cliff** (`$9.98` vs `$9.99` US, `£7.99` UK, `€9.99` EU, `CA$13.99` CA) across Paperback & Hardcover, Regular vs Large Trim, and B&W vs Color schedules with an interactive SVG cliff curve and 1-click **Snap to 60% Tier**.
    - Calculates live **Break-Even Amazon Ads ACoS**, **Max Profitable CPC**, stacked per-copy price split, `60/40` blended daily unit velocity toward monthly income goals, and eBook `$0.15/MB` delivery drag alerts.
    - Includes a precision **Dark / Warm-Paper Light Mode** switcher (Dark by default, saved in `localStorage`).
@@ -57,3 +65,7 @@ MIT License — see [LICENSE](LICENSE).
 ## W3C TDMRep Credit
 
 The EU AI Opt-Out (W3C TDMRep) 7-check spec, PDF/A extension-schema rules, and the 14-file verification matrix are adapted from **Sebastian Nafroth (3f8h.net)** — grab the free callas pdfToolbox profile & test files at <https://3f8h.net/en/tdmrep>.
+
+## EPUB/A (ISO/IEC 22424:2026) Reference
+
+The EPUB/A archiving checks follow **ISO/IEC 22424:2026 — *Code of practice for EPUB 3 archiving for long-term preservation*** (published December 3, 2026, led by CLOCKSS). This tool is a browser-local **readiness pre-flight**, not a formal ISO certification — pair it with EPUBCheck and an OAIS repository ingest validator for archival deposits. Standard reference: <https://www.iso.org/standard/87780.html>.
